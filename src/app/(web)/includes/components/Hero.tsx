@@ -26,6 +26,57 @@ const FLOATING_STATS = [
   },
 ];
 
+const HERO_PILLARS = [
+  {
+    tag: "01 • NGN",
+    title: "NGN-Caliber Questions",
+    description:
+      "Unfolding case studies, SATA, bow-tie, and clinical judgment rationales.",
+    icon: CheckCircle2,
+    topBar: "from-[#7c3aed] via-[#9333ea] to-[#c084fc]",
+    iconBox:
+      "bg-gradient-to-br from-[#7c3aed] to-[#9333ea] text-white shadow-md shadow-[#7c3aed]/25",
+    pillClass:
+      "bg-[#f3e8ff] text-[#7c3aed] dark:bg-[#7c3aed]/25 dark:text-[#d8b4fe]",
+  },
+  {
+    tag: "02 • CAT",
+    title: "Adaptive CAT Simulators",
+    description:
+      "Experience Pearson VUE-style Computer Adaptive Testing pacing & difficulty.",
+    icon: Clock,
+    topBar: "from-[#0284c7] via-[#0ea5e9] to-[#38bdf8]",
+    iconBox:
+      "bg-gradient-to-br from-[#0284c7] to-[#2bb5ea] text-white shadow-md shadow-[#0284c7]/25",
+    pillClass:
+      "bg-[#e0f2fe] text-[#0284c7] dark:bg-[#2bb5ea]/20 dark:text-[#7dd3fc]",
+  },
+  {
+    tag: "03 • SurePASS",
+    title: "Readiness Pass Predictors",
+    description:
+      "Identify weak Client Needs domains and validate High/Very High pass odds.",
+    icon: BarChart3,
+    topBar: "from-[#4f46e5] via-[#6d28d9] to-[#a855f7]",
+    iconBox:
+      "bg-gradient-to-br from-[#4f46e5] to-[#7c3aed] text-white shadow-md shadow-[#4f46e5]/25",
+    pillClass:
+      "bg-[#ede9fe] text-[#6d28d9] dark:bg-[#6d28d9]/30 dark:text-[#ddd6fe]",
+  },
+  {
+    tag: "04 • 24/7",
+    title: "Study Anywhere, Anytime",
+    description:
+      "Seamless Tutor & Timed modes across desktop, tablet, and mobile devices.",
+    icon: Smartphone,
+    topBar: "from-[#db2777] via-[#9333ea] to-[#7c3aed]",
+    iconBox:
+      "bg-gradient-to-br from-[#db2777] to-[#9333ea] text-white shadow-md shadow-[#db2777]/25",
+    pillClass:
+      "bg-[#fce7f3] text-[#be185d] dark:bg-[#db2777]/25 dark:text-[#fbcfe8]",
+  },
+];
+
 export default function Hero() {
   const [activeSlide, setActiveSlide] = useState(0);
 
@@ -53,7 +104,7 @@ export default function Hero() {
     <section className="relative overflow-hidden">
       {/* ── Purple Hero Backdrop with Radial Blue-to-White Top-Left Glow ── */}
       <div
-        className="relative pt-24 sm:pt-28 lg:pt-32 pb-16 sm:pb-20 lg:pb-24 overflow-hidden"
+        className="relative pt-24 sm:pt-28 lg:pt-32 pb-20 sm:pb-24 lg:pb-28 overflow-hidden"
         style={{
           backgroundColor: "#3b0764",
           backgroundImage:
@@ -188,57 +239,44 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* ── Clean 4-Pillar Feature Strip Below Hero ── */}
-      <div className="bg-white dark:bg-[#1a083b] py-10 sm:py-12 border-b border-slate-100 dark:border-white/10">
-        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-            <div className="rounded-2xl border border-purple-100 dark:border-white/10 bg-white dark:bg-[#2d1261] p-5 flex flex-col items-start shadow-xs hover:shadow-md transition-all">
-              <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#f3e8ff] text-[#7c3aed] mb-3.5">
-                <CheckCircle2 className="w-5 h-5" />
-              </span>
-              <h3 className="text-sm sm:text-base font-bold text-[#2e1065] dark:text-white mb-1">
-                NGN-Caliber Questions
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-purple-100/80 leading-relaxed">
-                Unfolding case studies, SATA, bow-tie, and clinical judgment rationales.
-              </p>
-            </div>
+      {/* ── Elevated Floating 4-Pillar Feature Cards ── */}
+      <div className="bg-gradient-to-b from-[#faf8ff] to-white dark:from-[#160633] dark:to-[#1a083b] pb-12 sm:pb-14 pt-2 border-b border-purple-100/70 dark:border-white/10">
+        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8 -mt-8 sm:-mt-10 relative z-20">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            {HERO_PILLARS.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <article
+                  key={pillar.title}
+                  className="group relative rounded-2xl border border-purple-200/75 dark:border-white/15 bg-white/95 dark:bg-[#2d1261]/95 backdrop-blur-md shadow-[0_14px_38px_-12px_rgba(46,16,101,0.16)] hover:shadow-[0_22px_48px_-12px_rgba(124,58,237,0.28)] hover:border-[#7c3aed]/50 dark:hover:border-[#c084fc]/50 hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col justify-between"
+                >
+                  {/* Top Gradient Accent Bar */}
+                  <div className={`h-1.5 w-full bg-gradient-to-r ${pillar.topBar}`} />
 
-            <div className="rounded-2xl border border-purple-100 dark:border-white/10 bg-white dark:bg-[#2d1261] p-5 flex flex-col items-start shadow-xs hover:shadow-md transition-all">
-              <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#e0f2fe] text-[#0284c7] mb-3.5">
-                <Clock className="w-5 h-5" />
-              </span>
-              <h3 className="text-sm sm:text-base font-bold text-[#2e1065] dark:text-white mb-1">
-                Adaptive CAT Simulators
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-purple-100/80 leading-relaxed">
-                Experience Pearson VUE-style Computer Adaptive Testing pacing &amp; difficulty.
-              </p>
-            </div>
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col">
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <span
+                        className={`inline-flex items-center justify-center w-12 h-12 rounded-2xl ${pillar.iconBox} group-hover:scale-105 transition-transform duration-300`}
+                      >
+                        <Icon className="w-5 h-5" />
+                      </span>
+                      <span
+                        className={`text-[10.5px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full ${pillar.pillClass}`}
+                      >
+                        {pillar.tag}
+                      </span>
+                    </div>
 
-            <div className="rounded-2xl border border-purple-100 dark:border-white/10 bg-white dark:bg-[#2d1261] p-5 flex flex-col items-start shadow-xs hover:shadow-md transition-all">
-              <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#ede9fe] text-[#6d28d9] mb-3.5">
-                <BarChart3 className="w-5 h-5" />
-              </span>
-              <h3 className="text-sm sm:text-base font-bold text-[#2e1065] dark:text-white mb-1">
-                Readiness Pass Predictors
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-purple-100/80 leading-relaxed">
-                Identify weak Client Needs domains and validate High/Very High pass odds.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-purple-100 dark:border-white/10 bg-white dark:bg-[#2d1261] p-5 flex flex-col items-start shadow-xs hover:shadow-md transition-all">
-              <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#fce7f3] text-[#db2777] mb-3.5">
-                <Smartphone className="w-5 h-5" />
-              </span>
-              <h3 className="text-sm sm:text-base font-bold text-[#2e1065] dark:text-white mb-1">
-                Study Anywhere, Anytime
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-purple-100/80 leading-relaxed">
-                Seamless Tutor &amp; Timed modes across desktop, tablet, and mobile devices.
-              </p>
-            </div>
+                    <h3 className="text-base sm:text-[1.05rem] font-extrabold text-[#2e1065] dark:text-white group-hover:text-[#7c3aed] dark:group-hover:text-[#c084fc] transition-colors mb-1.5">
+                      {pillar.title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-purple-100/80 leading-relaxed">
+                      {pillar.description}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </div>

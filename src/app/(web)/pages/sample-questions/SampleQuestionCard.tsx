@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, XCircle, HelpCircle } from "lucide-react";
+import { CheckCircle2, XCircle } from "lucide-react";
 import type { SampleQuestion } from "@/lib/data/sample-questions";
 
 export default function SampleQuestionCard({
@@ -35,13 +35,22 @@ export default function SampleQuestionCard({
   };
 
   return (
-    <article className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#1E293B] p-5 sm:p-6 shadow-xs transition-all">
+    <article className="rounded-2xl border border-purple-100 dark:border-white/10 bg-white dark:bg-[#2d1261] p-5 sm:p-6 shadow-xs transition-all">
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-teal-50 dark:bg-teal-950/60 border border-teal-500/20 px-2.5 py-0.5 text-teal-800 dark:text-[#2FD9C4] font-bold">
+          <span className="rounded-full bg-[#f3e8ff] dark:bg-[#7c3aed]/25 border border-[#7c3aed]/25 px-2.5 py-0.5 text-[#7c3aed] dark:text-[#d8b4fe] font-bold">
             Question {index + 1}
           </span>
-          <span className="rounded-full border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 text-slate-700 dark:text-slate-300 font-medium">
+          <span
+            className={`rounded-full px-2.5 py-0.5 font-bold ${
+              item.track === "NCLEX-RN"
+                ? "bg-[#ede9fe] dark:bg-indigo-500/20 text-[#5b21b6] dark:text-indigo-200"
+                : "bg-[#e0f2fe] dark:bg-[#2bb5ea]/20 text-[#0284c7] dark:text-[#7dd3fc]"
+            }`}
+          >
+            {item.track}®
+          </span>
+          <span className="rounded-full border border-purple-100 dark:border-white/15 px-2.5 py-0.5 text-slate-700 dark:text-purple-100 font-medium">
             {item.subject}
           </span>
         </div>
@@ -57,7 +66,7 @@ export default function SampleQuestionCard({
         )}
       </div>
 
-      <h3 className="text-base sm:text-[17px] font-semibold text-slate-900 dark:text-white leading-relaxed mb-4">
+      <h3 className="text-base sm:text-[17px] font-semibold text-[#2e1065] dark:text-white leading-relaxed mb-4">
         {item.question}
       </h3>
 
@@ -67,8 +76,8 @@ export default function SampleQuestionCard({
           const isSelected = idx === selected;
 
           let style =
-            "border-slate-200 dark:border-slate-700/80 bg-slate-50/60 dark:bg-slate-800/50 text-slate-800 dark:text-slate-200 hover:border-teal-500/60 hover:bg-teal-50/20 dark:hover:bg-slate-800";
-          
+            "border-purple-100 dark:border-white/10 bg-[#faf8ff] dark:bg-white/5 text-[#2e1065] dark:text-white hover:border-[#7c3aed]/60 hover:bg-[#f3e8ff]/40 dark:hover:bg-white/10";
+
           if (answered && isCorrect) {
             style =
               "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-semibold ring-1 ring-emerald-500/30";
@@ -100,25 +109,25 @@ export default function SampleQuestionCard({
         })}
       </div>
 
-      {/* Native <details> ensures rich snippet text and clinical rationale remain in SSR HTML */}
+      {/* Native <details> ensures clinical rationale remains accessible */}
       <details
         open={answered}
-        className="mt-4 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 p-4 transition-all"
+        className="mt-4 rounded-xl bg-[#f6f3ff] dark:bg-[#1e0944]/70 border border-purple-100 dark:border-white/10 p-4 transition-all"
       >
-        <summary className="cursor-pointer text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 select-none flex items-center justify-between">
+        <summary className="cursor-pointer text-xs font-bold uppercase tracking-wider text-[#2e1065] dark:text-purple-100 select-none flex items-center justify-between">
           <span>Answer &amp; Clinical Rationale</span>
-          <span className="text-[11px] font-normal normal-case text-slate-400">
+          <span className="text-[11px] font-normal normal-case text-slate-500 dark:text-purple-200/80">
             {answered ? "Detailed rationale" : "Click to reveal answer"}
           </span>
         </summary>
-        <div className="mt-2.5 pt-2.5 border-t border-slate-200/60 dark:border-slate-800/80 text-sm text-slate-700 dark:text-slate-300 leading-relaxed space-y-1.5">
+        <div className="mt-2.5 pt-2.5 border-t border-purple-200/50 dark:border-white/10 text-sm text-slate-700 dark:text-purple-100/90 leading-relaxed space-y-1.5">
           <p>
             <strong className="text-emerald-700 dark:text-emerald-400 font-bold">
               Correct Answer: {String.fromCharCode(65 + item.correctIndex)}
             </strong>{" "}
             — {item.options[item.correctIndex]}
           </p>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-purple-100/80">
             {item.rationale}
           </p>
         </div>
