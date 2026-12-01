@@ -1,0 +1,125 @@
+.pubnurse-web,
+.nurseford-web {
+  --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* NurseFord Royal Purple Brand Tokens */
+  --archer-navy: #2e1065;
+  --archer-navy-mid: #3b0764;
+  --archer-navy-light: #4c1d95;
+  --archer-mint: #7c3aed;
+  --archer-mint-hover: #6d28d9;
+  --archer-mint-bright: #c084fc;
+  --archer-sky: #38bdf8;
+  --archer-sky-btn: #2bb5ea;
+  --archer-sky-hover: #1a9fd4;
+
+  /* Light Mode Default: crisp white & soft lavender sections */
+  --background: #ffffff;
+  --navbar-bg: #2e1065;
+  --content-bg: #ffffff;
+  --section-tint: #f6f3ff;
+  --footer-bg: #1a083b;
+  --card-bg: #ffffff;
+  --card-border: rgba(46, 16, 101, 0.12);
+  --text-color: #1f0a45;
+  --muted-text: #5b4b7a;
+  --navbar-text: #ffffff;
+  --sidebar-text: #1f0a45;
+  --content-text: #1f0a45;
+  --footer-text: #ede9fe;
+
+  background: var(--content-bg);
+  min-height: 100vh;
+  color: var(--text-color);
+  font-family: var(--font-sans);
+}
+
+html.light .pubnurse-web,
+html.light .nurseford-web,
+.pubnurse-web.light,
+.nurseford-web.light {
+  --background: #ffffff;
+  --navbar-bg: #2e1065;
+  --content-bg: #ffffff;
+  --section-tint: #f6f3ff;
+  --footer-bg: #1a083b;
+  --card-bg: #ffffff;
+  --card-border: rgba(46, 16, 101, 0.12);
+  --text-color: #1f0a45;
+  --muted-text: #5b4b7a;
+  --navbar-text: #ffffff;
+  --sidebar-text: #1f0a45;
+  --content-text: #1f0a45;
+  --footer-text: #ede9fe;
+
+  background: #ffffff;
+  color: #1f0a45;
+}
+
+/* Dark Mode: Deep Royal Purple */
+html.dark .pubnurse-web,
+html.dark .nurseford-web,
+.pubnurse-web.dark,
+.nurseford-web.dark {
+  --background: #13052b;
+  --navbar-bg: #1a083b;
+  --content-bg: #1a083b;
+  --section-tint: #240c4f;
+  --footer-bg: #110424;
+  --card-bg: #2d1261;
+  --card-border: rgba(255, 255, 255, 0.12);
+  --text-color: #f8fafc;
+  --muted-text: #c4b5fd;
+  --navbar-text: #ffffff;
+  --sidebar-text: #f8fafc;
+  --content-text: #f8fafc;
+  --footer-text: #ede9fe;
+
+  background: #1a083b;
+  color: #f8fafc;
+}
+
+.pubnurse-web h1,
+.pubnurse-web h2,
+.pubnurse-web h3,
+.pubnurse-web h4,
+.pubnurse-web h5,
+.pubnurse-web h6,
+.nurseford-web h1,
+.nurseford-web h2,
+.nurseford-web h3,
+.nurseford-web h4,
+.nurseford-web h5,
+.nurseford-web h6 {
+  font-family: var(--font-sans);
+  letter-spacing: -0.02em;
+}
+
+@keyframes nurseford-marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.nurseford-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: nurseford-marquee-rtl 46s linear infinite;
+  will-change: transform;
+}
+
+.nurseford-marquee-viewport:hover .nurseford-marquee-track,
+.nurseford-marquee-viewport:focus-within .nurseford-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nurseford-marquee-track {
+    animation: none;
+  }
+}

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Deep Royal Purple Gradient -->
+    <linearGradient id="nfBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b0764"/>
+      <stop offset="50%" stop-color="#2e1065"/>
+      <stop offset="100%" stop-color="#170636"/>
+    </linearGradient>
+
+    <!-- Primary Violet Purple Gradient -->
+    <linearGradient id="nfViolet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d8b4fe"/>
+      <stop offset="55%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+
+    <!-- Secondary Electric Sky Blue Gradient -->
+    <linearGradient id="nfSky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#93c5fd"/>
+      <stop offset="55%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+
+    <!-- Soft Ambient Glow -->
+    <filter id="nfGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="22" result="blur"/>
+    </filter>
+  </defs>
+
+  <!-- Squircle App Container -->
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#nfBg)" stroke="#a855f7" stroke-opacity="0.45" stroke-width="4"/>
+
+  <!-- Radial Backlight -->
+  <circle cx="256" cy="246" r="135" fill="#9333ea" opacity="0.24" filter="url(#nfGlow)"/>
+
+  <!-- 1. Outer Architectural Shield Frame -->
+  <path
+    d="M 256 76 L 394 128 C 394 256 346 364 256 432 C 166 364 118 256 118 128 Z"
+    fill="#240b52"
+    stroke="url(#nfViolet)"
+    stroke-width="8"
+    stroke-linejoin="round"
+  />
+
+  <!-- 2. Symmetric Sculpted Wing Chevron Base -->
+  <path
+    d="M 142 232 L 256 292 L 370 232 C 354 276 318 314 256 338 C 194 314 158 276 142 232 Z"
+    fill="url(#nfViolet)"
+  />
+  <path
+    d="M 164 286 L 256 334 L 348 286 C 330 330 296 366 256 394 C 216 366 182 330 164 286 Z"
+    fill="url(#nfSky)"
+  />
+
+  <!-- 3. Prominent Center White Medical Nursing Cross -->
+  <g fill="#ffffff">
+    <rect x="239" y="122" width="34" height="114" rx="10"/>
+    <rect x="199" y="162" width="114" height="34" rx="10"/>
+  </g>
+</svg>
