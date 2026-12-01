@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import { useState, useEffect, type MouseEvent } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -9,9 +9,35 @@ import {
   Smartphone,
   ShieldCheck,
 } from "lucide-react";
-import HeroVisualShowcase from "./HeroVisualShowcase";
+import HeroVisualShowcase, { HERO_SLIDES } from "./HeroVisualShowcase";
+
+const FLOATING_STATS = [
+  {
+    topValue: "4,200+",
+    topLabel: "NCLEX-RN & PN Q-Banks",
+    bottomValue: "300,000+",
+    bottomLabel: "Future Nurses Prepared",
+  },
+  {
+    topValue: "98.98%",
+    topLabel: "SurePASS Pass Rate",
+    bottomValue: "RN & PN",
+    bottomLabel: "NGN & CAT Readiness",
+  },
+];
 
 export default function Hero() {
+  const [activeSlide, setActiveSlide] = useState(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [activeSlide]);
+
+  const activeStats = FLOATING_STATS[activeSlide] ?? FLOATING_STATS[0];
+
   const handleViewProducts = (e: MouseEvent<HTMLAnchorElement>) => {
     const target = document.getElementById("nurseford-courses");
     if (target) {
@@ -98,36 +124,62 @@ export default function Hero() {
                   <span>NGN &amp; CAT Aligned</span>
                 </span>
               </div>
+
+              {/* Archer Review Style 2-Slide Rotation Indicator Dots */}
+              <div
+                className="mt-7 flex items-center gap-2"
+                role="tablist"
+                aria-label="Hero showcase slides"
+              >
+                {HERO_SLIDES.map((slide, idx) => {
+                  const isActive = idx === activeSlide;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-label={`Show slide ${idx + 1}: ${slide.facultyName}`}
+                      onClick={() => setActiveSlide(idx)}
+                      className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                        isActive
+                          ? "w-7 bg-[#c084fc] shadow-sm shadow-[#c084fc]/50"
+                          : "w-2.5 bg-white/35 hover:bg-white/65"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Right Column: Nurse Educator Portrait + Floating Stat Cards */}
+            {/* Right Column: Rotating Nurse Educator Portraits + Floating Stat Cards */}
             <div className="lg:col-span-6 relative">
-              <div className="hidden sm:flex items-center gap-3 absolute -top-5 -right-2 xl:-right-4 z-30 rounded-2xl bg-white/95 dark:bg-[#2d1261]/95 backdrop-blur-md px-4 py-3 shadow-2xl border border-slate-100 dark:border-white/10">
+              <div className="hidden sm:flex items-center gap-3 absolute -top-5 -right-2 xl:-right-4 z-30 rounded-2xl bg-white/95 dark:bg-[#2d1261]/95 backdrop-blur-md px-4 py-3 shadow-2xl border border-slate-100 dark:border-white/10 transition-all duration-500">
                 <span className="w-10 h-10 rounded-full bg-[#f3e8ff] text-[#7c3aed] dark:bg-[#7c3aed]/25 dark:text-[#d8b4fe] flex items-center justify-center shrink-0">
                   <CheckCircle2 className="w-5 h-5" />
                 </span>
                 <div className="leading-tight">
                   <div className="text-base font-extrabold text-[#2e1065] dark:text-white">
-                    4,200+
+                    {activeStats.topValue}
                   </div>
                   <div className="text-[11px] font-medium text-slate-500 dark:text-purple-200">
-                    NCLEX-RN &amp; PN Q-Banks
+                    {activeStats.topLabel}
                   </div>
                 </div>
               </div>
 
-              <HeroVisualShowcase />
+              <HeroVisualShowcase activeSlide={activeSlide} />
 
-              <div className="hidden sm:flex items-center gap-3 absolute -bottom-5 -left-2 xl:-left-4 z-30 rounded-2xl bg-white/95 dark:bg-[#2d1261]/95 backdrop-blur-md px-4 py-3 shadow-2xl border border-slate-100 dark:border-white/10">
+              <div className="hidden sm:flex items-center gap-3 absolute -bottom-5 -left-2 xl:-left-4 z-30 rounded-2xl bg-white/95 dark:bg-[#2d1261]/95 backdrop-blur-md px-4 py-3 shadow-2xl border border-slate-100 dark:border-white/10 transition-all duration-500">
                 <span className="w-10 h-10 rounded-full bg-[#e0f2fe] text-[#2563eb] dark:bg-[#3b82f6]/20 dark:text-[#93c5fd] flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5" />
                 </span>
                 <div className="leading-tight">
                   <div className="text-base font-extrabold text-[#2e1065] dark:text-white">
-                    300,000+
+                    {activeStats.bottomValue}
                   </div>
                   <div className="text-[11px] font-medium text-slate-500 dark:text-purple-200">
-                    Future Nurses Prepared
+                    {activeStats.bottomLabel}
                   </div>
                 </div>
               </div>
