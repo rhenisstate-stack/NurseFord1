@@ -39,6 +39,22 @@ export function buildWebsiteSchema() {
   };
 }
 
+export function buildBreadcrumbSchema(
+  items: Array<{ name: string; path: string }>
+) {
+  const baseUrl = resolveBaseUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: item.name,
+      item: item.path === "/" ? baseUrl : `${baseUrl}${item.path}`,
+    })),
+  };
+}
+
 export function buildFaqPageSchema(faqs: FaqItem[]) {
   return {
     "@context": "https://schema.org",
@@ -68,17 +84,28 @@ export function buildQuizSchema(
   return {
     "@context": "https://schema.org",
     "@type": "Quiz",
-    name: "RN, LPN & Exit Exam Sample Practice Questions",
+    name: `${APP_NAME} Free Daily NCLEX-RN & NCLEX-PN Sample Questions`,
     description:
-      "Free board-standard nursing practice questions with comprehensive clinical rationales across Med-Surg, Pharmacology, Pediatrics, and Prioritization.",
+      "Practice 4 fresh board-standard NCLEX-RN and NCLEX-PN sample questions daily across a 28-question 7-day cycle with clinical rationales.",
     url: `${baseUrl}/pages/sample-questions`,
-    educationalLevel: "Professional Nursing Licensure Preparation",
+    inLanguage: "en-US",
+    isAccessibleForFree: true,
+    numberOfQuestions: questions.length,
+    educationalLevel: "Professional Nursing Licensure Preparation (NCLEX-RN & NCLEX-PN)",
+    provider: {
+      "@type": "EducationalOrganization",
+      name: APP_NAME,
+      url: baseUrl,
+    },
     hasPart: questions.map((q) => ({
       "@type": "Question",
       name: q.question,
       text: q.question,
       learningResourceType: "Practice problem",
       eduQuestionType: "Multiple choice",
+      about: q.subject
+        ? { "@type": "Thing", name: q.subject }
+        : undefined,
       suggestedAnswer: q.options.map((opt, idx) => ({
         "@type": "Answer",
         position: idx + 1,
@@ -86,7 +113,7 @@ export function buildQuizSchema(
         encodingFormat: "text/plain",
         comment: {
           "@type": "Comment",
-          text: idx === q.correctIndex ? q.rationale : "Incorrect choice for this scenario.",
+          text: idx === q.correctIndex ? q.rationale : "Incorrect choice for this clinical scenario.",
         },
       })),
       acceptedAnswer: {

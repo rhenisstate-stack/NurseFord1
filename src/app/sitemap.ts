@@ -16,7 +16,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: number;
   }> = [
     { path: "/", changeFrequency: "daily", priority: 1.0 },
-    { path: "/courses", changeFrequency: "daily", priority: 0.95 },
+    { path: "/nclex", changeFrequency: "daily", priority: 0.95 },
+    { path: "/nclex-rn", changeFrequency: "daily", priority: 0.95 },
+    { path: "/nclex-pn", changeFrequency: "daily", priority: 0.95 },
+    { path: "/medical", changeFrequency: "weekly", priority: 0.9 },
+    { path: "/courses", changeFrequency: "daily", priority: 0.9 },
     { path: "/subjects", changeFrequency: "daily", priority: 0.95 },
     { path: "/pages/sample-questions", changeFrequency: "daily", priority: 0.9 },
     { path: "/pages/entrance", changeFrequency: "weekly", priority: 0.8 },

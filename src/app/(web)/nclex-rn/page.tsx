@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import NclexTrackLanding from "@/app/(web)/includes/components/NclexTrackLanding";
+import NclexRnLanding from "@/app/(web)/includes/components/NclexRnLanding";
 import { APP_NAME } from "@/lib/config/config";
 
 export const metadata: Metadata = {
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function NclexRnPage() {
-  return <NclexTrackLanding track="nclex-rn" />;
+  return <NclexRnLanding />;
 }

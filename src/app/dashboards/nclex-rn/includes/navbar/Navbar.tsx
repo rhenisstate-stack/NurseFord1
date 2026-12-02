@@ -32,15 +32,20 @@ const Navbar: React.FC = () => {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50 h-14 flex items-center bg-[var(--navbar-bg)] text-[var(--text-color)] border-b border-[var(--text-color)]/10 px-2 sm:px-3 lg:px-4 xl:px-6 gap-1 sm:gap-2"
+      className={`fixed top-0 right-0 z-40 h-14 flex items-center bg-[var(--navbar-bg)] text-[var(--text-color)] border-b border-[var(--text-color)]/10 px-2 sm:px-3 lg:px-4 xl:px-6 gap-1 sm:gap-2 transition-all duration-300 ${
+        isLeftOpened ? "left-0 lg:left-64" : "left-0"
+      }`}
       style={{
         backgroundColor:
           theme.navbar === "custom" ? "var(--navbar-bg)" : undefined,
       }}
     >
-      {/* LEFT: Logo + Toggle */}
+      {/* LEFT: Logo (shown when sidebar closed or on mobile) + Toggle */}
       <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <Link href="/" className="flex items-center shrink-0">
+        <Link
+          href="/"
+          className={`flex items-center shrink-0 ${isLeftOpened ? "lg:hidden" : ""}`}
+        >
           <Image
             src="/logo/logo.webp"
             alt="Logo"

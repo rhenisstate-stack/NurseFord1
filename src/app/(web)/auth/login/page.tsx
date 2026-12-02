@@ -63,7 +63,7 @@ export default function WebLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [selectedProvider, setSelectedProvider] = useState<"email" | "google" | null>("email");
   const [loginMethod, setLoginMethod] = useState<"password" | "pin" | "both">("password");
-  const [selectedExam, setSelectedExam] = useState<string>("");
+  const [selectedExam, setSelectedExam] = useState<string>("nclex-rn");
 
   const [redirectTarget, setRedirectTarget] = useState<string>(() => {
     if (typeof window !== "undefined") {

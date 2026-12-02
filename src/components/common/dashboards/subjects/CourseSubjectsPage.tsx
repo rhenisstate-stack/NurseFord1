@@ -196,6 +196,81 @@ export function CourseSubjectsPage({
 
   const filteredSubjects = displayedSubjects;
 
+  type CourseSubjectCard = BackendSubject & {
+    courseSlug?: string;
+    courseId?: string;
+    courseName?: string;
+  };
+
+  const exitSections = useMemo(() => {
+    if (!isExit) return [];
+
+    const getExitTrackPriority = (title: string) => {
+      if (/\bati\b/i.test(title)) return 0;
+      if (/\bhesi\b/i.test(title)) return 1;
+      return 2;
+    };
+
+    const orderedCourses = [...exitCourses]
+      .map((c) => ({
+        id: String(c.guidId || c.id),
+        slug: c.slug,
+        title: formatCourseDropdownName(c.name),
+      }))
+      .sort((a, b) => {
+        const prioDiff = getExitTrackPriority(a.title) - getExitTrackPriority(b.title);
+        if (prioDiff !== 0) return prioDiff;
+        return compareCourses(a.title, b.title);
+      });
+
+    const buckets = new Map<string, { key: string; title: string; items: CourseSubjectCard[] }>();
+    orderedCourses.forEach((c) => {
+      buckets.set(c.id, { key: c.slug || c.id, title: c.title, items: [] });
+    });
+
+    (filteredSubjects as CourseSubjectCard[]).forEach((card) => {
+      const cId = String(card.courseId || "");
+      const cSlug = String(card.courseSlug || "");
+      const rawCourseName = String(card.courseName || "");
+
+      let matchedKey: string | undefined;
+      if (cId && buckets.has(cId)) {
+        matchedKey = cId;
+      } else {
+        const found = orderedCourses.find(
+          (c) =>
+            (cSlug && c.slug === cSlug) ||
+            (rawCourseName && c.title === formatCourseDropdownName(rawCourseName))
+        );
+        if (found) matchedKey = found.id;
+      }
+
+      if (!matchedKey) {
+        const fallbackTitle =
+          formatCourseDropdownName(rawCourseName) ||
+          (/\bati\b|predictor/i.test(card.name) ? "ATI Exit Exams" : "HESI Exit Exams");
+        matchedKey = `extra:${fallbackTitle}`;
+        if (!buckets.has(matchedKey)) {
+          buckets.set(matchedKey, { key: matchedKey, title: fallbackTitle, items: [] });
+        }
+      }
+
+      buckets.get(matchedKey)!.items.push(card);
+    });
+
+    return Array.from(buckets.values())
+      .filter((sec) => sec.items.length > 0)
+      .sort((a, b) => {
+        const prioDiff = getExitTrackPriority(a.title) - getExitTrackPriority(b.title);
+        if (prioDiff !== 0) return prioDiff;
+        return compareCourses(a.title, b.title);
+      })
+      .map((sec) => ({
+        ...sec,
+        items: [...sec.items].sort((a, b) => compareSubjects(a.name, b.name)),
+      }));
+  }, [isExit, exitCourses, filteredSubjects]);
+
   const normalizedExamType =
     panelSlug === "hesi-a2"
       ? "hesi-a2"
@@ -593,24 +668,6 @@ export function CourseSubjectsPage({
     handleProgramChange("all");
   };
 
-  const handleExitCourseToggle = (tab: string) => {
-    setSelectedCourseTab(tab);
-    if (tab === "all") {
-      const qParams = new URLSearchParams(searchParams?.toString() || "");
-      qParams.set("track", "exit");
-      qParams.delete("course");
-      router.push(`/dashboards/${panelSlug}?${qParams.toString()}`);
-    } else {
-      const c = exitCourses.find((x) => x.slug === tab || String(x.id) === tab);
-      if (c) {
-        const qParams = new URLSearchParams(searchParams?.toString() || "");
-        qParams.set("track", "exit");
-        qParams.set("course", c.slug);
-        router.push(`/dashboards/${panelSlug}?${qParams.toString()}`);
-      }
-    }
-  };
-
   const handleRegularCourseToggle = (slug: string, id?: string) => {
     setSelectedCourseTab(slug);
     if (slug === "all") {
@@ -647,6 +704,43 @@ export function CourseSubjectsPage({
     } else {
       setActiveSubject(card);
     }
+  };
+
+  const renderSubjectCard = (card: CourseSubjectCard) => {
+    const exCount = card.examCount || 0;
+
+    return (
+      <button
+        key={`${card.id}-${card.slug}`}
+        type="button"
+        onClick={() => openSubjectExams(card)}
+        className="group relative overflow-hidden rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-800 hover:border-teal-500/60 hover:shadow-md flex flex-col justify-between min-h-[108px] p-3.5 sm:p-4 transition-all duration-200 shadow-2xs text-left cursor-pointer hover:-translate-y-0.5"
+      >
+        {/* Card Title */}
+        <h3 className="font-semibold text-sm sm:text-[14px] text-navy dark:text-white group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors line-clamp-2 leading-snug">
+          {displaySubjectTitle(card.name)}
+        </h3>
+
+        {/* Bottom Row */}
+        <div className="w-full pt-2.5 mt-auto flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80 text-xs font-semibold">
+          <div className="flex items-center gap-2">
+            {exCount > 0 && (
+              <span className="font-bold text-teal-700 dark:text-[#2FD9C4]">
+                {exCount} exams
+              </span>
+            )}
+            {isExit && selectedCourseTab === "all" && card.courseName && (
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60">
+                {card.courseName.includes("ATI") ? "ATI Exit" : "HESI Exit"}
+              </span>
+            )}
+          </div>
+          <span className="inline-flex items-center gap-1 text-navy dark:text-white group-hover:text-teal-700 dark:group-hover:text-teal-400 font-semibold transition-colors">
+            Practice
+          </span>
+        </div>
+      </button>
+    );
   };
 
   return (
@@ -709,130 +803,89 @@ export function CourseSubjectsPage({
           </div>
         </div>
 
-        {/* ─── Course Toggle Buttons ─── */}
-        {!isLoading && (
+        {/* ─── Course Toggle Buttons (Regular Courses only) ─── */}
+        {!isLoading && !isExit && regularCourses.length > 0 && (
           <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 2xl:gap-2 pt-1 pb-1">
-            {isExit ? (
-              <>
+            <button
+              type="button"
+              onClick={() => handleRegularCourseToggle("all")}
+              className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                selectedCourseTab === "all"
+                  ? "bg-teal-600 text-white shadow-xs font-bold border border-teal-600"
+                  : "bg-white dark:bg-[#1E293B] text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
+              }`}
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>All Courses</span>
+            </button>
+            {regularCourses.map((c) => {
+              const active = selectedCourseTab === c.slug || selectedCourseTab === String(c.id);
+              return (
                 <button
+                  key={c.id}
                   type="button"
-                  onClick={() => handleExitCourseToggle("all")}
+                  onClick={() => handleRegularCourseToggle(c.slug, String(c.guidId || c.id))}
                   className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                    selectedCourseTab === "all"
+                    active
                       ? "bg-teal-600 text-white shadow-xs font-bold border border-teal-600"
                       : "bg-white dark:bg-[#1E293B] text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
                   }`}
                 >
-                  <BookOpen className="w-3.5 h-3.5" />
-                  <span>All Exit Exams (ATI &amp; HESI)</span>
+                  <span>{formatCourseDropdownName(c.name)}</span>
                 </button>
-                {exitCourses.map((c) => {
-                  const active = selectedCourseTab === c.slug || selectedCourseTab === String(c.id);
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => handleExitCourseToggle(c.slug)}
-                      className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                        active
-                          ? "bg-teal-600 text-white shadow-xs font-bold border border-teal-600"
-                          : "bg-white dark:bg-[#1E293B] text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
-                      }`}
-                    >
-                      <span>{formatCourseDropdownName(c.name)}</span>
-                    </button>
-                  );
-                })}
-              </>
-            ) : (
-              regularCourses.length > 0 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => handleRegularCourseToggle("all")}
-                    className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                      selectedCourseTab === "all"
-                        ? "bg-teal-600 text-white shadow-xs font-bold border border-teal-600"
-                        : "bg-white dark:bg-[#1E293B] text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
-                    }`}
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>All Courses</span>
-                  </button>
-                  {regularCourses.map((c) => {
-                    const active = selectedCourseTab === c.slug || selectedCourseTab === String(c.id);
-                    return (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => handleRegularCourseToggle(c.slug, String(c.guidId || c.id))}
-                        className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                          active
-                            ? "bg-teal-600 text-white shadow-xs font-bold border border-teal-600"
-                            : "bg-white dark:bg-[#1E293B] text-slate-700 dark:text-slate-300 border border-slate-200/90 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
-                        }`}
-                      >
-                        <span>{formatCourseDropdownName(c.name)}</span>
-                      </button>
-                    );
-                  })}
-                </>
-              )
-            )}
+              );
+            })}
           </div>
         )}
 
         {/* ─── Subjects Grid ─── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5">
-          {filteredSubjects.length === 0 ? (
-            <div className="col-span-full rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#1E293B] px-5 py-12 text-center shadow-xs">
-              <Command className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
-              <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-                {currentSearch
-                  ? `No subjects matching "${currentSearch}".`
-                  : "No subjects available for this course yet — check back soon."}
-              </p>
-            </div>
-          ) : (
-            filteredSubjects.map((card) => {
-              const qCount = card.questionCount || 0;
-              const exCount = card.examCount || 0;
-
-              return (
-                <button
-                  key={`${card.id}-${card.slug}`}
-                  type="button"
-                  onClick={() => openSubjectExams(card)}
-                  className="group relative overflow-hidden rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-800 hover:border-teal-500/60 hover:shadow-md flex flex-col justify-between min-h-[108px] p-3.5 sm:p-4 transition-all duration-200 shadow-2xs text-left cursor-pointer hover:-translate-y-0.5"
-                >
-                  {/* Card Title */}
-                  <h3 className="font-semibold text-sm sm:text-[14px] text-navy dark:text-white group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors line-clamp-2 leading-snug">
-                    {displaySubjectTitle(card.name)}
-                  </h3>
-
-                  {/* Bottom Row */}
-                  <div className="w-full pt-2.5 mt-auto flex items-center justify-between border-t border-slate-100 dark:border-slate-800/80 text-xs font-semibold">
-                    <div className="flex items-center gap-2">
-                      {exCount > 0 && (
-                        <span className="font-bold text-teal-700 dark:text-[#2FD9C4]">
-                          {exCount} exams
-                        </span>
-                      )}
-                      {isExit && selectedCourseTab === "all" && (card as any).courseName && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800/60">
-                          {(card as any).courseName.includes("ATI") ? "ATI Exit" : "HESI Exit"}
-                        </span>
-                      )}
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-navy dark:text-white group-hover:text-teal-700 dark:group-hover:text-teal-400 font-semibold transition-colors">
-                      Practice
-                    </span>
-                  </div>
-                </button>
-              );
-            })
-          )}
-        </div>
+        {isLoading && filteredSubjects.length === 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5">
+            {[1, 2, 3, 4].map((idx) => (
+              <div
+                key={idx}
+                className="rounded-xl bg-white dark:bg-[#1E293B] border border-slate-200/80 dark:border-slate-800 min-h-[108px] p-3.5 sm:p-4 animate-pulse flex flex-col justify-between"
+              >
+                <div className="h-4 w-3/4 bg-slate-200 dark:bg-slate-700 rounded" />
+                <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex justify-between">
+                  <div className="h-3 w-16 bg-slate-200 dark:bg-slate-700 rounded" />
+                  <div className="h-3 w-14 bg-slate-200 dark:bg-slate-700 rounded" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filteredSubjects.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#1E293B] px-5 py-12 text-center shadow-xs">
+            <Command className="w-8 h-8 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+            <p className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+              {currentSearch
+                ? `No subjects matching "${currentSearch}".`
+                : "No subjects available for this course yet — check back soon."}
+            </p>
+          </div>
+        ) : isExit ? (
+          <div className="space-y-6">
+            {exitSections.map((section) => (
+              <section key={section.key} className="space-y-3">
+                <div className="flex items-center gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-2">
+                  <h2 className="text-base sm:text-lg font-bold text-navy dark:text-white tracking-tight">
+                    {section.title}
+                  </h2>
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/60">
+                    {section.items.length}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5">
+                  {section.items.map(renderSubjectCard)}
+                </div>
+              </section>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-3.5">
+            {filteredSubjects.map(renderSubjectCard)}
+          </div>
+        )}
       </div>
 
       {showExamBuilder && (

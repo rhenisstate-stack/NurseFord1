@@ -341,9 +341,11 @@ export const resetCredentials = (payload: {
 // Support ticket submission
 export const submitSupportIssue = (payload: {
   userGuidId?: string;
+  userName?: string;
   email: string;
   phone: string;
   category: string;
+  title?: string;
   message: string;
 }) => supportService("SupportMessage", "Store", payload);
 

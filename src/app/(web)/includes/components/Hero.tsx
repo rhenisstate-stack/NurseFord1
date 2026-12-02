@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import HeroVisualShowcase, { HERO_SLIDES } from "./HeroVisualShowcase";
+import TryFreeDemoModal from "./TryFreeDemoModal";
 
 const FLOATING_STATS = [
   {
@@ -79,6 +80,18 @@ const HERO_PILLARS = [
 
 export default function Hero() {
   const [activeSlide, setActiveSlide] = useState(0);
+  const [demoOpen, setDemoOpen] = useState(false);
+
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === "#demo") {
+        setDemoOpen(true);
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -88,6 +101,24 @@ export default function Hero() {
   }, [activeSlide]);
 
   const activeStats = FLOATING_STATS[activeSlide] ?? FLOATING_STATS[0];
+
+  const handleOpenDemo = () => {
+    setDemoOpen(true);
+    if (window.location.hash !== "#demo") {
+      window.history.replaceState(null, "", "#demo");
+    }
+  };
+
+  const handleCloseDemo = () => {
+    setDemoOpen(false);
+    if (window.location.hash === "#demo") {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search
+      );
+    }
+  };
 
   const handleViewProducts = (e: MouseEvent<HTMLAnchorElement>) => {
     const target = document.getElementById("nurseford-courses");
@@ -156,12 +187,13 @@ export default function Hero() {
                   View Products
                 </Link>
 
-                <Link
-                  href="/pages/sample-questions"
-                  className="inline-flex items-center justify-center px-7 sm:px-8 py-3.5 rounded-xl text-sm sm:text-base font-bold bg-[#2bb5ea] hover:bg-[#1a9fd4] text-white shadow-lg shadow-[#2bb5ea]/30 transition-all duration-200 active:scale-[0.98]"
+                <button
+                  type="button"
+                  onClick={handleOpenDemo}
+                  className="inline-flex items-center justify-center px-7 sm:px-8 py-3.5 rounded-xl text-sm sm:text-base font-bold bg-[#2bb5ea] hover:bg-[#1a9fd4] text-white shadow-lg shadow-[#2bb5ea]/30 transition-all duration-200 active:scale-[0.98] cursor-pointer"
                 >
                   Try Free
-                </Link>
+                </button>
               </div>
 
               {/* Subtle Trust Metrics Row */}
@@ -280,6 +312,12 @@ export default function Hero() {
           </div>
         </div>
       </div>
+
+      <TryFreeDemoModal
+        open={demoOpen}
+        onClose={handleCloseDemo}
+        initialCourse={activeSlide === 1 ? "nclex-pn" : "nclex-rn"}
+      />
     </section>
   );
 }

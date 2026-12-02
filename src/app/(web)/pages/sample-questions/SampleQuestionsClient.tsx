@@ -97,11 +97,11 @@ export default function SampleQuestionsClient({
             <div className="text-sm font-extrabold flex flex-wrap items-center gap-2">
               <span>Daily Set • Day {daySet.dayNumber} of {daySet.totalDays}</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#7c3aed] text-white border border-white/20">
-                8 Questions Today
+                4 Questions Today
               </span>
             </div>
             <p className="text-xs text-white/80">
-              Different from yesterday&apos;s set ({daySet.totalPoolSize}-question weekly cycle).
+              Different from yesterday&apos;s set ({daySet.totalPoolSize}-question 7-day cycle).
             </p>
           </div>
         </div>
@@ -109,7 +109,7 @@ export default function SampleQuestionsClient({
         {countdown && (
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-[#e9d5ff]">
             <Clock className="w-3.5 h-3.5 text-[#38bdf8]" />
-            <span>Next 8 in {countdown}</span>
+            <span>Next 4 in {countdown}</span>
           </div>
         )}
       </div>
@@ -151,7 +151,7 @@ export default function SampleQuestionsClient({
         )}
       </div>
 
-      {/* ─── Today's 8 Question Cards List ─── */}
+      {/* ─── Today's 4 Question Cards List ─── */}
       <div className="space-y-5">
         {questions.map((item, idx) => (
           <SampleQuestionCard
@@ -171,7 +171,7 @@ export default function SampleQuestionsClient({
           <span>Full Board-Standard Preparation</span>
         </span>
         <h2 className="text-2xl sm:text-3xl font-extrabold text-[#2e1065] dark:text-white mb-2">
-          Want More Than 8 Questions Today?
+          Want More Than 4 Questions Today?
         </h2>
         <p className="text-sm text-slate-600 dark:text-purple-100/80 max-w-xl mx-auto mb-6">
           Unlock thousands of NCLEX-RN® and NCLEX-PN® Q-Bank items, unfolding NGN case studies, timed CAT exams, and readiness pass predictors.
