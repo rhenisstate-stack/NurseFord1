@@ -46,9 +46,12 @@ export const metadata: Metadata = {
     images: ['/logo/logo.png'],
   },
   icons: {
-    icon: '/logo/logo.png',
-    shortcut: '/logo/logo.png',
-    apple: '/apple-touch-icon.png',
+    icon: [
+      { url: '/logo/nurseford-icon.svg?v=nf3', type: 'image/svg+xml' },
+      { url: '/logo/logo.png?v=nf3', type: 'image/png' },
+    ],
+    shortcut: '/logo/nurseford-icon.svg?v=nf3',
+    apple: '/apple-touch-icon.png?v=nf3',
   },
 };
 

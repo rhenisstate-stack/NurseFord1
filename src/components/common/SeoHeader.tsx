@@ -37,9 +37,9 @@ export default function SEOHead({
       <meta name="twitter:image" content={SEO.ogImage} />
 
       {/* Favicon & App Icons */}
-      <link rel="icon" href="/favicon.ico" sizes="any" />
-      <link rel="icon" type="image/png" sizes="32x32" href="/logo/logo.png" />
-      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      <link rel="icon" type="image/svg+xml" href="/logo/nurseford-icon.svg?v=nf3" />
+      <link rel="icon" type="image/png" sizes="32x32" href="/logo/logo.png?v=nf3" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=nf3" />
       <link rel="canonical" href={url} />
     </Head>
   )

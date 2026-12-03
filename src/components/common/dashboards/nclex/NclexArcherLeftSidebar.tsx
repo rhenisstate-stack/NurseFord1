@@ -19,6 +19,8 @@ import { useLeftSidebar } from "@/lib/contexts/panel/layout/includes/sidebar/Lef
 import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
 import NurseFordMark from "@/components/common/brand/NurseFordMark";
 import { APP_NAME } from "@/lib/config/config";
+import NclexHelpDrawer from "./NclexHelpDrawer";
+import { openNclexPlansModal } from "./NclexPlansModal";
 
 export type NclexPanelSlug = "nclex-rn" | "nclex-pn";
 
@@ -36,6 +38,7 @@ export default function NclexArcherLeftSidebar({
   const base = `/dashboards/${panelSlug}`;
 
   const [readinessOpen, setReadinessOpen] = useState(true);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -205,25 +208,28 @@ export default function NclexArcherLeftSidebar({
             <p className="text-[11px] text-purple-100/85 leading-snug mt-1">
               Get the full QBank, practice exams, and every study tool.
             </p>
-            <Link
-              href={`${base}/vista/subscriptions/items`}
-              onClick={handleLinkClick}
-              className="mt-3 w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#0d0522]/85 hover:bg-[#0d0522] border border-white/15 text-xs font-bold text-white transition-colors"
+            <button
+              type="button"
+              onClick={() => {
+                handleLinkClick();
+                openNclexPlansModal(panelSlug);
+              }}
+              className="mt-3 w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#0d0522]/85 hover:bg-[#0d0522] border border-white/15 text-xs font-bold text-white transition-colors cursor-pointer"
             >
               <span>View Plans</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            </button>
           </div>
 
           <div className="pt-2 border-t border-white/10 space-y-1">
-            <Link
-              href="/support"
-              onClick={handleLinkClick}
-              className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-purple-100/80 hover:text-white hover:bg-white/10 transition-colors"
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-purple-100/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer text-left"
             >
               <HelpCircle className="w-4 h-4 shrink-0 text-purple-200/80" />
               <span>Help</span>
-            </Link>
+            </button>
 
             <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg">
               <Link
@@ -251,6 +257,12 @@ export default function NclexArcherLeftSidebar({
           </div>
         </div>
       </aside>
+
+      <NclexHelpDrawer
+        open={helpOpen}
+        onClose={() => setHelpOpen(false)}
+        panelSlug={panelSlug}
+      />
     </>
   );
 }

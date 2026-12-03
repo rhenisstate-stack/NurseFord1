@@ -7,6 +7,7 @@ import { useFlexPageClasp } from "@/lib/contexts/panel/layout/utils/FlexPageClas
 import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
 import { isPrimaryEmailUnverified } from "@/lib/utils/users/isPrimaryEmailUnverified";
 import type { NclexPanelSlug } from "./NclexArcherLeftSidebar";
+import NclexPlansModal, { openNclexPlansModal } from "./NclexPlansModal";
 
 interface NclexWorkspaceFrameProps {
   panelSlug: NclexPanelSlug;
@@ -72,12 +73,13 @@ export default function NclexWorkspaceFrame({
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
-              <Link
-                href={`/dashboards/${panelSlug}/vista/subscriptions/items`}
-                className="px-4 py-2 rounded-lg bg-[#2e1065] hover:bg-[#4c1d95] dark:bg-[#7c3aed] text-white text-xs font-bold transition-colors"
+              <button
+                type="button"
+                onClick={() => openNclexPlansModal(panelSlug)}
+                className="px-4 py-2 rounded-lg bg-[#2e1065] hover:bg-[#4c1d95] dark:bg-[#7c3aed] text-white text-xs font-bold transition-colors cursor-pointer"
               >
                 View Plans
-              </Link>
+              </button>
               <button
                 type="button"
                 onClick={() => setPromoVisible(false)}
@@ -92,6 +94,8 @@ export default function NclexWorkspaceFrame({
 
         {children}
       </div>
+
+      <NclexPlansModal defaultPanelSlug={panelSlug} />
     </main>
   );
 }

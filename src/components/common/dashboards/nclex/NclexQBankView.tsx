@@ -21,251 +21,19 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import NclexWorkspaceFrame from "./NclexWorkspaceFrame";
+import { openNclexPlansModal } from "./NclexPlansModal";
 import {
   LOCAL_QBANK_QUESTIONS,
   LAB_REFERENCE_VALUES,
+  CLIENT_NEEDS_GROUPS,
+  SUBJECT_LESSON_GROUPS,
+  filterCustomQuizQuestions,
   getStoredQBankHistory,
   saveQBankTestRecord,
   type QBankQuestion,
   type StoredTestRecord,
 } from "@/lib/data/nclex-workspace-data";
 import type { NclexPanelSlug } from "./NclexArcherLeftSidebar";
-
-interface BreakdownChild {
-  name: string;
-  filter: (q: QBankQuestion) => boolean;
-}
-
-interface BreakdownGroup {
-  name: string;
-  expandable: boolean;
-  filter: (q: QBankQuestion) => boolean;
-  children: BreakdownChild[];
-}
-
-const CLIENT_NEEDS_GROUPS: BreakdownGroup[] = [
-  {
-    name: "Safe and Effective Care Environment",
-    expandable: true,
-    filter: (q) =>
-      ["Safe & Effective Care Environment", "Management of Care"].includes(
-        q.clientNeed
-      ),
-    children: [
-      {
-        name: "Management of Care",
-        filter: (q) => q.clientNeed === "Management of Care",
-      },
-      {
-        name: "Safety and Infection Control",
-        filter: (q) => q.clientNeed === "Safe & Effective Care Environment",
-      },
-    ],
-  },
-  {
-    name: "Physiological Integrity",
-    expandable: true,
-    filter: (q) =>
-      [
-        "Physiological Adaptation",
-        "Pharmacological & Parenteral Therapies",
-        "Reduction of Risk Potential",
-      ].includes(q.clientNeed),
-    children: [
-      {
-        name: "Pharmacological & Parenteral Therapies",
-        filter: (q) => q.clientNeed === "Pharmacological & Parenteral Therapies",
-      },
-      {
-        name: "Reduction of Risk Potential",
-        filter: (q) => q.clientNeed === "Reduction of Risk Potential",
-      },
-      {
-        name: "Physiological Adaptation",
-        filter: (q) => q.clientNeed === "Physiological Adaptation",
-      },
-    ],
-  },
-  {
-    name: "Health Promotion and Maintenance",
-    expandable: false,
-    filter: (q) => q.clientNeed === "Health Promotion & Maintenance",
-    children: [],
-  },
-  {
-    name: "Psychosocial Integrity",
-    expandable: false,
-    filter: (q) => q.clientNeed === "Psychosocial Integrity",
-    children: [],
-  },
-];
-
-const SUBJECT_LESSON_GROUPS: BreakdownGroup[] = [
-  {
-    name: "Adult Health",
-    expandable: true,
-    filter: (q) => q.subject.startsWith("Med-Surg /"),
-    children: [
-      {
-        name: "Cardiovascular & Hematology",
-        filter: (q) =>
-          q.subject === "Med-Surg / Adult Health" ||
-          q.subject === "Med-Surg / Hematology",
-      },
-      {
-        name: "Respiratory Disorders",
-        filter: (q) => q.subject === "Med-Surg / Respiratory",
-      },
-      {
-        name: "Endocrine & GI Systems",
-        filter: (q) =>
-          q.subject === "Med-Surg / Endocrine" || q.subject === "Med-Surg / GI",
-      },
-      {
-        name: "Neurological & Musculoskeletal",
-        filter: (q) => q.subject === "Med-Surg / Neuro",
-      },
-    ],
-  },
-  {
-    name: "Child Health",
-    expandable: true,
-    filter: (q) => q.subject === "Pediatrics",
-    children: [
-      {
-        name: "Pediatric Acute & Congenital Care",
-        filter: (q) => q.subject === "Pediatrics",
-      },
-      {
-        name: "Growth, Development & Immunizations",
-        filter: (q) =>
-          q.subject === "Pediatrics" || q.subject === "Maternal-Newborn",
-      },
-    ],
-  },
-  {
-    name: "Critical Care",
-    expandable: true,
-    filter: (q) => q.subject === "Critical Care",
-    children: [
-      {
-        name: "Shock, Sepsis & Hemodynamics",
-        filter: (q) => q.subject === "Critical Care",
-      },
-      {
-        name: "ABGs & Mechanical Ventilation",
-        filter: (q) =>
-          q.subject === "Critical Care" ||
-          q.subject === "Med-Surg / Respiratory",
-      },
-    ],
-  },
-  {
-    name: "Fundamentals",
-    expandable: true,
-    filter: (q) => q.subject === "Fundamentals of Nursing",
-    children: [
-      {
-        name: "Safety, Mobility & Infection Control",
-        filter: (q) => q.subject === "Fundamentals of Nursing",
-      },
-      {
-        name: "Basic Care, Tubes & Oxygenation",
-        filter: (q) =>
-          q.subject === "Fundamentals of Nursing" ||
-          q.subject === "Med-Surg / Respiratory",
-      },
-    ],
-  },
-  {
-    name: "Leadership & Management",
-    expandable: true,
-    filter: (q) =>
-      q.subject === "Prioritization & Delegation" ||
-      q.subject === "Scope & Delegation",
-    children: [
-      {
-        name: "Prioritization & Triage",
-        filter: (q) => q.subject === "Prioritization & Delegation",
-      },
-      {
-        name: "Delegation & Scope of Practice",
-        filter: (q) => q.subject === "Scope & Delegation",
-      },
-    ],
-  },
-  {
-    name: "Maternal & Newborn Health",
-    expandable: true,
-    filter: (q) => q.subject === "Maternal-Newborn",
-    children: [
-      {
-        name: "Antepartum & High-Risk Pregnancy",
-        filter: (q) => q.subject === "Maternal-Newborn",
-      },
-      {
-        name: "Intrapartum, Postpartum & Newborn",
-        filter: (q) => q.subject === "Maternal-Newborn",
-      },
-    ],
-  },
-  {
-    name: "Mental Health",
-    expandable: true,
-    filter: (q) => q.subject === "Mental Health",
-    children: [
-      {
-        name: "Mood, Anxiety & Thought Disorders",
-        filter: (q) => q.subject === "Mental Health",
-      },
-      {
-        name: "Therapeutic Communication & Pharmacology",
-        filter: (q) =>
-          q.subject === "Mental Health" || q.subject === "Pharmacology",
-      },
-    ],
-  },
-  {
-    name: "Pharmacology",
-    expandable: true,
-    filter: (q) =>
-      q.subject === "Pharmacology" || q.subject === "Dosage Calculation",
-    children: [
-      {
-        name: "High-Alert & Toxicity Monitoring",
-        filter: (q) => q.subject === "Pharmacology",
-      },
-      {
-        name: "Dosage Calculations & IV Infusions",
-        filter: (q) => q.subject === "Dosage Calculation",
-      },
-    ],
-  },
-  {
-    name: "Nutrition",
-    expandable: true,
-    filter: (q) =>
-      q.subject === "Med-Surg / GI" ||
-      q.subject === "Med-Surg / Endocrine" ||
-      /potassium|diet|glucose|insulin|pancreatitis|tpn/i.test(
-        `${q.question} ${q.rationale}`
-      ),
-    children: [
-      {
-        name: "Therapeutic Diets & Fluids/Electrolytes",
-        filter: (q) =>
-          q.subject === "Med-Surg / GI" ||
-          /potassium|diet|pancreatitis|electrolyte/i.test(
-            `${q.question} ${q.rationale}`
-          ),
-      },
-      {
-        name: "Endocrine Nutrition & Metabolic Support",
-        filter: (q) => q.subject === "Med-Surg / Endocrine",
-      },
-    ],
-  },
-];
 
 function NclexQBankContent({ panelSlug }: { panelSlug: NclexPanelSlug }) {
   const searchParams = useSearchParams();
@@ -279,6 +47,37 @@ function NclexQBankContent({ panelSlug }: { panelSlug: NclexPanelSlug }) {
     return filtered.length >= 6 ? filtered : LOCAL_QBANK_QUESTIONS;
   }, [trackLabel]);
 
+  const initialLaunchQuestions = useMemo(() => {
+    if (initialPreset !== "custom") {
+      return trackQuestions.slice(0, 10);
+    }
+    const needsParam = searchParams.get("needs");
+    const subjectsParam = searchParams.get("subjects");
+    const casesParam =
+      (searchParams.get("cases") as "none" | "mixed" | "only") || "mixed";
+    const poolParam =
+      (searchParams.get("pool") as
+        | "all"
+        | "unused"
+        | "bookmarked"
+        | "incorrect"
+        | "correct"
+        | "skipped") || "all";
+    const difficultyParam =
+      (searchParams.get("difficulty") as "Any" | "Easy" | "Medium" | "Hard") ||
+      "Any";
+    const countParam = Number(searchParams.get("count") || 10);
+    const filtered = filterCustomQuizQuestions(trackQuestions, {
+      clientNeeds: needsParam ? needsParam.split("|") : [],
+      subjects: subjectsParam ? subjectsParam.split("|") : [],
+      caseStudies: casesParam,
+      pool: poolParam,
+      difficulty: difficultyParam,
+    });
+    const finalList = filtered.length > 0 ? filtered : trackQuestions;
+    return finalList.slice(0, Math.max(1, countParam || 10));
+  }, [initialPreset, searchParams, trackQuestions]);
+
   const [mainTab, setMainTab] = useState<"practice" | "history">("practice");
   const [breakdownTab, setBreakdownTab] = useState<"clientNeeds" | "subjects">(
     "clientNeeds"
@@ -288,6 +87,7 @@ function NclexQBankContent({ panelSlug }: { panelSlug: NclexPanelSlug }) {
 
   const [phase, setPhase] = useState<"hub" | "running" | "results">(
     initialPreset === "welcome" ||
+      initialPreset === "custom" ||
       initialMode === "cat" ||
       initialMode === "readiness" ||
       initialMode === "baseline"
@@ -303,9 +103,11 @@ function NclexQBankContent({ panelSlug }: { panelSlug: NclexPanelSlug }) {
   const [questionCount, setQuestionCount] = useState<number>(10);
 
   // Runner state
-  const [activeTitle, setActiveTitle] = useState<string>("Welcome Quiz");
-  const [activeQuestions, setActiveQuestions] = useState<QBankQuestion[]>(() =>
-    trackQuestions.slice(0, 10)
+  const [activeTitle, setActiveTitle] = useState<string>(
+    initialPreset === "custom" ? "Custom Quiz" : "Welcome Quiz"
+  );
+  const [activeQuestions, setActiveQuestions] = useState<QBankQuestion[]>(
+    () => initialLaunchQuestions
   );
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
@@ -549,13 +351,14 @@ function NclexQBankContent({ panelSlug }: { panelSlug: NclexPanelSlug }) {
                   >
                     Take the Welcome Quiz
                   </button>
-                  <Link
-                    href={`/dashboards/${panelSlug}/vista/subscriptions/items`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/20 hover:border-[#7c3aed] text-xs sm:text-sm font-bold text-[#2e1065] dark:text-white transition-colors"
+                  <button
+                    type="button"
+                    onClick={() => openNclexPlansModal(panelSlug)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/20 hover:border-[#7c3aed] text-xs sm:text-sm font-bold text-[#2e1065] dark:text-white transition-colors cursor-pointer"
                   >
                     <span>See plans</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  </button>
                 </div>
               </div>
 
@@ -586,13 +389,12 @@ function NclexQBankContent({ panelSlug }: { panelSlug: NclexPanelSlug }) {
                         <span>Start Drill</span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => setCustomModalOpen(true)}
-                        className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-xs sm:text-sm transition-colors cursor-pointer"
+                      <Link
+                        href={`/dashboards/${panelSlug}/qbank/custom`}
+                        className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold text-xs sm:text-sm transition-colors"
                       >
                         <span>Build a Custom Quiz</span>
-                      </button>
+                      </Link>
                     </div>
                   </div>
 

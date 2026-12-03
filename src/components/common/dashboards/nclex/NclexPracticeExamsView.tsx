@@ -10,6 +10,7 @@ import {
   Dna,
 } from "lucide-react";
 import NclexWorkspaceFrame from "./NclexWorkspaceFrame";
+import { openNclexPlansModal } from "./NclexPlansModal";
 import type { NclexPanelSlug } from "./NclexArcherLeftSidebar";
 
 export default function NclexPracticeExamsView({
@@ -167,11 +168,10 @@ export default function NclexPracticeExamsView({
               </div>
             </div>
 
-            <Link
-              href={`/dashboards/${panelSlug}/vista/subscriptions/items?plan=${
-                isRn ? "rn-exit-exam" : "pn-exit-exam"
-              }`}
-              className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-white/15 bg-[#faf8ff] dark:bg-[#2d1261] px-4 py-3 hover:border-[#7c3aed] transition-colors group"
+            <button
+              type="button"
+              onClick={() => openNclexPlansModal(panelSlug)}
+              className="w-full flex items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-white/15 bg-[#faf8ff] dark:bg-[#2d1261] px-4 py-3 hover:border-[#7c3aed] transition-colors group text-left cursor-pointer"
             >
               <div>
                 <div className="text-sm font-extrabold text-[#2e1065] dark:text-white group-hover:text-[#7c3aed] dark:group-hover:text-[#c084fc]">
@@ -184,7 +184,7 @@ export default function NclexPracticeExamsView({
               <span className="px-3.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/20 bg-white dark:bg-[#1a083b] text-sm font-extrabold text-[#2e1065] dark:text-white shrink-0">
                 $59
               </span>
-            </Link>
+            </button>
           </div>
         </article>
       </div>
