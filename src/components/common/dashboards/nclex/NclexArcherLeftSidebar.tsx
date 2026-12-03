@@ -60,7 +60,9 @@ export default function NclexArcherLeftSidebar({
     }
   }, [pathname, isMobile, close]);
 
-  if (!isMounted || !isOpened) return null;
+  const isCheckoutRoute = pathname.includes("/vista/checkout");
+
+  if (!isMounted || !isOpened || isCheckoutRoute) return null;
 
   const displayName = user?.userName?.trim() || "Student";
   const initial = displayName.charAt(0).toUpperCase();

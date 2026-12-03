@@ -9,6 +9,7 @@ import HeedMessageBell from "./partials/HeedMessageBell";
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import React, { Suspense } from "react";
 import { Menu, X, CreditCard } from "lucide-react";
 import { useThemeContext } from "@/lib/contexts/panel/layout/theme/PanelThemeContext";
@@ -16,6 +17,7 @@ import DashboardNavbarSearch from "@/components/common/dashboards/navbar/Dashboa
 import { CourseSchoolNavbarDropdowns } from "@/components/common/dashboards/navbar/CourseSchoolNavbarDropdowns";
 
 const Navbar: React.FC = () => {
+  const pathname = usePathname() || "";
   const { theme } = useThemeContext();
   const { user, loading: userLoading } = useCurrentSystemUser();
 
@@ -24,6 +26,10 @@ const Navbar: React.FC = () => {
     isOpened: isLeftOpened,
     toggle: toggleLeftSidebar,
   } = useLeftSidebar();
+
+  if (pathname.includes("/vista/checkout")) {
+    return null;
+  }
 
   /** HANDLERS */
   const handleLeftSidebarToggle = () => {

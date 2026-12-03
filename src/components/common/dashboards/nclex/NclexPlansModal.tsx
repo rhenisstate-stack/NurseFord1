@@ -1,9 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, Check, ArrowRight, CheckCircle2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { X, Check, ArrowRight, Loader2, AlertCircle } from "lucide-react";
 import NurseFordMark from "@/components/common/brand/NurseFordMark";
 import type { NclexPanelSlug } from "./NclexArcherLeftSidebar";
+import {
+  getNclexStripePlanSpec,
+  type NclexBillingCycle,
+  type NclexPlanId,
+} from "@/lib/stripe/nclexPlansCatalog";
 
 const PLANS_MODAL_EVENT = "nurseford:open-plans-modal";
 
@@ -30,16 +36,16 @@ interface NclexPlansModalProps {
 export default function NclexPlansModal({
   defaultPanelSlug,
 }: NclexPlansModalProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [activeTrack, setActiveTrack] =
     useState<NclexPanelSlug>(defaultPanelSlug);
-  const [billingCycle, setBillingCycle] = useState<"3months" | "monthly">(
-    "3months"
-  );
-  const [selectedPlan, setSelectedPlan] = useState<"surepass" | "surepass-plus">(
-    "surepass-plus"
-  );
-  const [enrolledNotice, setEnrolledNotice] = useState<string | null>(null);
+  const [billingCycle, setBillingCycle] =
+    useState<NclexBillingCycle>("3months");
+  const [selectedPlan, setSelectedPlan] =
+    useState<NclexPlanId>("surepass-plus");
+  const [submitting, setSubmitting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   useEffect(() => {
     setActiveTrack(defaultPanelSlug);
@@ -51,7 +57,8 @@ export default function NclexPlansModal({
       if (customEvt.detail?.panelSlug) {
         setActiveTrack(customEvt.detail.panelSlug);
       }
-      setEnrolledNotice(null);
+      setCheckoutError(null);
+      setSubmitting(false);
       setOpen(true);
     };
 
@@ -74,31 +81,60 @@ export default function NclexPlansModal({
   const otherTrackLabel = isRn ? "NCLEX-PN" : "NCLEX-RN";
   const shortTrack = isRn ? "RN" : "PN";
 
-  const surePassPrice = billingCycle === "3months" ? 189 : 89;
-  const surePassPlusPrice = billingCycle === "3months" ? 249 : 139;
-  const activePrice =
-    selectedPlan === "surepass" ? surePassPrice : surePassPlusPrice;
-  const activePlanName =
-    selectedPlan === "surepass" ? "Sure PASS" : "Sure PASS+";
+  const surePassSpec = getNclexStripePlanSpec(
+    "surepass",
+    billingCycle,
+    activeTrack
+  );
+  const surePassPlusSpec = getNclexStripePlanSpec(
+    "surepass-plus",
+    billingCycle,
+    activeTrack
+  );
+  const activeSpec =
+    selectedPlan === "surepass" ? surePassSpec : surePassPlusSpec;
 
-  const handleCheckoutPreview = () => {
+  const surePassPrice = surePassSpec.priceUsd;
+  const surePassPlusPrice = surePassPlusSpec.priceUsd;
+  const activePrice = activeSpec.priceUsd;
+  const activePlanName = activeSpec.planName;
+
+  const handleStripeCheckout = async () => {
+    setSubmitting(true);
+    setCheckoutError(null);
     try {
-      localStorage.setItem(
-        `nurseford_selected_plan_${activeTrack}`,
-        JSON.stringify({
-          plan: activePlanName,
+      const res = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          plan: selectedPlan,
           billingCycle,
-          price: activePrice,
-          track: trackLabel,
-          updatedAt: new Date().toISOString(),
-        })
-      );
-    } catch {}
-    setEnrolledNotice(
-      `${activePlanName} for ${trackLabel} ($${activePrice}${
-        billingCycle === "3months" ? " / 90 Days" : " / month"
-      }) saved to your trial workspace.`
-    );
+          track: activeTrack,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        url?: string;
+        error?: string;
+      } | null;
+
+      if (!res.ok || !data?.url) {
+        setCheckoutError(
+          data?.error || "Unable to start Stripe checkout. Please try again."
+        );
+        setSubmitting(false);
+        return;
+      }
+
+      if (data.url.startsWith("http")) {
+        window.location.assign(data.url);
+      } else {
+        setOpen(false);
+        router.push(data.url);
+      }
+    } catch {
+      setCheckoutError("Network error connecting to Stripe checkout.");
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -305,24 +341,31 @@ export default function NclexPlansModal({
 
           {/* Primary CTA + Footnote + Switch Track */}
           <div className="space-y-3 pt-1">
-            {enrolledNotice && (
-              <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-500/30 px-3.5 py-2.5 flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>{enrolledNotice}</span>
+            {checkoutError && (
+              <div className="rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-500/30 px-3.5 py-2.5 flex items-center gap-2 text-xs font-semibold text-rose-700 dark:text-rose-300">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{checkoutError}</span>
               </div>
             )}
 
             <button
               type="button"
-              onClick={handleCheckoutPreview}
-              className="w-full py-3.5 px-5 rounded-xl bg-[#2e1065] hover:bg-[#4c1d95] dark:bg-[#7c3aed] dark:hover:bg-[#6d28d9] text-white font-extrabold text-xs sm:text-sm flex items-center justify-between transition-colors shadow-md cursor-pointer"
+              disabled={submitting}
+              onClick={handleStripeCheckout}
+              className="w-full py-3.5 px-5 rounded-xl bg-[#2e1065] hover:bg-[#4c1d95] dark:bg-[#7c3aed] dark:hover:bg-[#6d28d9] disabled:opacity-65 text-white font-extrabold text-xs sm:text-sm flex items-center justify-between transition-colors shadow-md cursor-pointer"
             >
               <span>
-                Get {activePlanName} for {trackLabel}
+                {submitting
+                  ? "Redirecting to Stripe..."
+                  : `Get ${activePlanName} for ${trackLabel}`}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span>${activePrice}</span>
-                <ArrowRight className="w-4 h-4" />
+                {submitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <ArrowRight className="w-4 h-4" />
+                )}
               </span>
             </button>
 

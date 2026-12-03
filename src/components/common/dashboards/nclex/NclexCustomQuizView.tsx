@@ -203,9 +203,9 @@ export default function NclexCustomQuizView({
     selectedNeeds.length === 0 ? "All" : selectedNeeds.join(", ");
   const subjectsSummary =
     selectedSubjects.length === 0 ? "All" : selectedSubjects.join(", ");
-  const modeSummary = `${quizMode === "tutor" ? "Tutor" : "Exam"} · ${
-    timingStyle === "timed" ? "Timed" : "Untimed"
-  }`;
+  const modeSummary = `${
+    quizMode === "tutor" ? "Tutor" : "Answers at the End"
+  } · ${timingStyle === "timed" ? "Timed" : "Untimed"}`;
   const caseSummary =
     caseStudies === "none"
       ? "None"
@@ -465,35 +465,47 @@ export default function NclexCustomQuizView({
 
             {/* Questions Count Row */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-              <div className="sm:col-span-4 text-xs sm:text-sm font-semibold text-slate-600 dark:text-purple-200 pt-2">
+              <div className="sm:col-span-3 text-xs sm:text-sm font-semibold text-slate-600 dark:text-purple-200 pt-2">
                 Questions
               </div>
-              <div className="sm:col-span-8 space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  {[
-                    { label: "10", value: Math.min(10, matchingQuestions.length) },
-                    {
-                      label: `Max ${matchingQuestions.length}`,
-                      value: matchingQuestions.length,
-                    },
-                  ].map((preset) => {
-                    const active = finalCount === preset.value && preset.value > 0;
-                    return (
-                      <button
-                        key={preset.label}
-                        type="button"
-                        disabled={matchingQuestions.length === 0}
-                        onClick={() => setQuestionCount(preset.value)}
-                        className={`px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
-                          active
-                            ? "bg-[#2e1065] border-[#2e1065] text-white dark:bg-[#7c3aed] dark:border-[#7c3aed]"
-                            : "border-slate-200 dark:border-white/15 text-[#2e1065] dark:text-white hover:border-[#7c3aed]"
-                        }`}
-                      >
-                        {preset.label}
-                      </button>
-                    );
-                  })}
+              <div className="sm:col-span-9 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="inline-flex flex-wrap items-center rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#170936] p-1 gap-0.5">
+                    {[
+                      ...[10, 20, 30, 40, 60].map((n) => ({
+                        label: String(n),
+                        value: n,
+                        disabled:
+                          matchingQuestions.length === 0 ||
+                          n > matchingQuestions.length,
+                      })),
+                      {
+                        label: `Max ${Math.min(150, matchingQuestions.length)}`,
+                        value: Math.min(150, matchingQuestions.length),
+                        disabled: matchingQuestions.length === 0,
+                      },
+                    ].map((preset) => {
+                      const active =
+                        !preset.disabled && finalCount === preset.value;
+                      return (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          disabled={preset.disabled}
+                          onClick={() => setQuestionCount(preset.value)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                            active
+                              ? "bg-[#2e1065] text-white dark:bg-[#7c3aed] shadow-2xs cursor-pointer"
+                              : preset.disabled
+                                ? "text-slate-300 dark:text-white/25 cursor-not-allowed"
+                                : "text-[#2e1065] dark:text-purple-100 hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
+                          }`}
+                        >
+                          {preset.label}
+                        </button>
+                      );
+                    })}
+                  </div>
 
                   <input
                     type="number"
@@ -509,25 +521,95 @@ export default function NclexCustomQuizView({
                       }
                     }}
                     aria-label="Number of questions"
-                    className="w-16 rounded-xl border border-slate-200 dark:border-white/20 bg-[#faf8ff] dark:bg-[#2d1261] px-3 py-2 text-xs font-bold text-[#2e1065] dark:text-white text-center outline-none focus:border-[#7c3aed]"
+                    className="w-16 rounded-xl border border-slate-200 dark:border-white/20 bg-white dark:bg-[#2d1261] px-3 py-2 text-xs font-bold text-[#2e1065] dark:text-white text-center outline-none focus:border-[#7c3aed]"
                   />
 
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500 dark:text-purple-200/75">
                     of {matchingQuestions.length}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  Up to {matchingQuestions.length} per session.
+                  Up to {Math.min(150, matchingQuestions.length)} per session.
+                </p>
+              </div>
+            </div>
+
+            {/* Answers Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+              <div className="sm:col-span-3 text-xs sm:text-sm font-semibold text-slate-600 dark:text-purple-200 pt-2">
+                Answers
+              </div>
+              <div className="sm:col-span-9 space-y-1.5">
+                <div className="inline-flex rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#170936] p-1 gap-0.5">
+                  {(
+                    [
+                      { key: "tutor", label: "Tutor" },
+                      { key: "timed", label: "Answers at the End" },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setQuizMode(item.key)}
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                        quizMode === item.key
+                          ? "bg-[#2e1065] dark:bg-[#7c3aed] text-white shadow-2xs"
+                          : "text-[#2e1065] dark:text-purple-100 hover:bg-slate-100 dark:hover:bg-white/10"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  {quizMode === "tutor"
+                    ? "See the answer and rationale after every question."
+                    : "Review answers and rationales together after finishing."}
+                </p>
+              </div>
+            </div>
+
+            {/* Timing Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+              <div className="sm:col-span-3 text-xs sm:text-sm font-semibold text-slate-600 dark:text-purple-200 pt-2">
+                Timing
+              </div>
+              <div className="sm:col-span-9 space-y-1.5">
+                <div className="inline-flex rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#170936] p-1 gap-0.5">
+                  {(
+                    [
+                      { key: "untimed", label: "Untimed" },
+                      { key: "timed", label: "Timed" },
+                    ] as const
+                  ).map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => setTimingStyle(item.key)}
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                        timingStyle === item.key
+                          ? "bg-[#2e1065] dark:bg-[#7c3aed] text-white shadow-2xs"
+                          : "text-[#2e1065] dark:text-purple-100 hover:bg-slate-100 dark:hover:bg-white/10"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  {timingStyle === "untimed"
+                    ? "Practice at your own pace without a countdown timer."
+                    : "Simulate real NCLEX exam pacing with a timer."}
                 </p>
               </div>
             </div>
 
             {/* Case Studies Row */}
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-              <div className="sm:col-span-4 text-xs sm:text-sm font-semibold text-slate-600 dark:text-purple-200">
+              <div className="sm:col-span-3 text-xs sm:text-sm font-semibold text-slate-600 dark:text-purple-200">
                 Case Studies
               </div>
-              <div className="sm:col-span-8 inline-flex rounded-xl border border-slate-200 dark:border-white/15 overflow-hidden w-fit">
+              <div className="sm:col-span-9 inline-flex flex-wrap rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#170936] p-1 gap-0.5 w-fit">
                 {(
                   [
                     { key: "none", label: "None" },
@@ -539,67 +621,15 @@ export default function NclexCustomQuizView({
                     key={item.key}
                     type="button"
                     onClick={() => setCaseStudies(item.key)}
-                    className={`px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                       caseStudies === item.key
-                        ? "bg-[#2e1065] dark:bg-[#7c3aed] text-white"
-                        : "bg-white dark:bg-[#1e0b42] text-slate-600 dark:text-purple-200 hover:bg-slate-50 dark:hover:bg-white/5"
+                        ? "bg-[#2e1065] dark:bg-[#7c3aed] text-white shadow-2xs"
+                        : "text-[#2e1065] dark:text-purple-100 hover:bg-slate-100 dark:hover:bg-white/10"
                     }`}
                   >
                     {item.label}
                   </button>
                 ))}
-              </div>
-            </div>
-
-            {/* Mode Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-              <div className="sm:col-span-4 text-xs sm:text-sm font-semibold text-slate-600 dark:text-purple-200">
-                Mode
-              </div>
-              <div className="sm:col-span-8 flex flex-wrap items-center gap-2">
-                <div className="inline-flex rounded-xl border border-slate-200 dark:border-white/15 overflow-hidden">
-                  {(
-                    [
-                      { key: "tutor", label: "Tutor" },
-                      { key: "timed", label: "Exam" },
-                    ] as const
-                  ).map((item) => (
-                    <button
-                      key={item.key}
-                      type="button"
-                      onClick={() => setQuizMode(item.key)}
-                      className={`px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
-                        quizMode === item.key
-                          ? "bg-[#2e1065] dark:bg-[#7c3aed] text-white"
-                          : "bg-white dark:bg-[#1e0b42] text-slate-600 dark:text-purple-200 hover:bg-slate-50 dark:hover:bg-white/5"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="inline-flex rounded-xl border border-slate-200 dark:border-white/15 overflow-hidden">
-                  {(
-                    [
-                      { key: "untimed", label: "Untimed" },
-                      { key: "timed", label: "Timed" },
-                    ] as const
-                  ).map((item) => (
-                    <button
-                      key={item.key}
-                      type="button"
-                      onClick={() => setTimingStyle(item.key)}
-                      className={`px-3.5 py-2 text-xs font-bold transition-colors cursor-pointer ${
-                        timingStyle === item.key
-                          ? "bg-[#2e1065] dark:bg-[#7c3aed] text-white"
-                          : "bg-white dark:bg-[#1e0b42] text-slate-600 dark:text-purple-200 hover:bg-slate-50 dark:hover:bg-white/5"
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
               </div>
             </div>
           </div>
