@@ -189,10 +189,10 @@ export default function NavbarSubscriptionTag({
       const sp = new URLSearchParams(window.location.search);
       setActiveTrack(resolveTrack(window.location.pathname, sp.get('track'), panelSlug));
     };
-    window.addEventListener('pubnurse:track-changed', onTrackChange);
+    window.addEventListener('nurseford:track-changed', onTrackChange);
     window.addEventListener('popstate', onPopState);
     return () => {
-      window.removeEventListener('pubnurse:track-changed', onTrackChange);
+      window.removeEventListener('nurseford:track-changed', onTrackChange);
       window.removeEventListener('popstate', onPopState);
     };
   }, [pathname, panelSlug]);

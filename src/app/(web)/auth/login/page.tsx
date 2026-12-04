@@ -68,7 +68,7 @@ export default function WebLoginPage() {
   const [redirectTarget, setRedirectTarget] = useState<string>(() => {
     if (typeof window !== "undefined") {
       try {
-        return sessionStorage.getItem("pubnurse_login_redirect") || "";
+        return sessionStorage.getItem("nurseford_login_redirect") || "";
       } catch {}
     }
     return "";
@@ -79,7 +79,7 @@ export default function WebLoginPage() {
       setRedirectTarget(url);
       if (typeof window !== "undefined") {
         try {
-          sessionStorage.setItem("pubnurse_login_redirect", url);
+          sessionStorage.setItem("nurseford_login_redirect", url);
         } catch {}
       }
     }
@@ -191,7 +191,7 @@ export default function WebLoginPage() {
       const destination = redirectTarget || examDashboardHref(selectedExam);
       if (typeof window !== "undefined") {
         try {
-          sessionStorage.removeItem("pubnurse_login_redirect");
+          sessionStorage.removeItem("nurseford_login_redirect");
         } catch {}
       }
       setTimeout(() => {

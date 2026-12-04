@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# PubNurse — server setup (Ubuntu/Debian assumed)
+# nurseford — server setup (Ubuntu/Debian assumed)
 # Run as root or with sudo.
 
 # 1. Node.js 20 LTS + PM2

@@ -88,14 +88,14 @@ export function CourseSubjectsPage({
       }
     };
 
-    window.addEventListener("pubnurse-school-change", handleSchoolChange);
-    window.addEventListener("pubnurse-year-change", handleYearChange);
-    window.addEventListener("pubnurse-season-change", handleSeasonChange);
+    window.addEventListener("nurseford-school-change", handleSchoolChange);
+    window.addEventListener("nurseford-year-change", handleYearChange);
+    window.addEventListener("nurseford-season-change", handleSeasonChange);
 
     return () => {
-      window.removeEventListener("pubnurse-school-change", handleSchoolChange);
-      window.removeEventListener("pubnurse-year-change", handleYearChange);
-      window.removeEventListener("pubnurse-season-change", handleSeasonChange);
+      window.removeEventListener("nurseford-school-change", handleSchoolChange);
+      window.removeEventListener("nurseford-year-change", handleYearChange);
+      window.removeEventListener("nurseford-season-change", handleSeasonChange);
     };
   }, []);
 
@@ -618,7 +618,7 @@ export function CourseSubjectsPage({
     setSelectedSchool(val);
     if (typeof window !== "undefined") {
       window.dispatchEvent(
-        new CustomEvent("pubnurse-school-change", {
+        new CustomEvent("nurseford-school-change", {
           detail: { school: sch },
         })
       );
@@ -634,7 +634,7 @@ export function CourseSubjectsPage({
     setSelectedYear(val);
     if (typeof window !== "undefined") {
       window.dispatchEvent(
-        new CustomEvent("pubnurse-year-change", {
+        new CustomEvent("nurseford-year-change", {
           detail: { year: yr },
         })
       );
@@ -650,7 +650,7 @@ export function CourseSubjectsPage({
     setSelectedSeason(val);
     if (typeof window !== "undefined") {
       window.dispatchEvent(
-        new CustomEvent("pubnurse-season-change", {
+        new CustomEvent("nurseford-season-change", {
           detail: { season: sn },
         })
       );

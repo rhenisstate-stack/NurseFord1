@@ -24,7 +24,42 @@ export default function NclexPracticeExamsView({
   return (
     <NclexWorkspaceFrame panelSlug={panelSlug}>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-1">
-        {/* Card 1: Readiness Assessment */}
+        {/* Card 1: CAT Practice Exam */}
+        <article className="rounded-2xl border border-slate-200/90 dark:border-white/15 bg-white dark:bg-[#1e0b42] p-6 flex flex-col justify-between shadow-xs">
+          <div>
+            <h2 className="text-xl font-extrabold text-[#2e1065] dark:text-white tracking-tight">
+              CAT Practice Exam
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-purple-100/80 mt-2 leading-relaxed">
+              An exam simulation that adapts to you as you answer, picking each question from
+              your answers so far.
+            </p>
+            <ul className="mt-4 space-y-2.5 text-xs sm:text-[13px] text-slate-600 dark:text-purple-200/85">
+              <li className="flex items-center gap-2.5">
+                <Clock className="w-4 h-4 text-slate-400 shrink-0" />
+                <span>85–150 questions · 300 min</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Database className="w-4 h-4 text-slate-400 shrink-0" />
+                <span>Questions reserved for this test</span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="mt-6 pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">
+            <span className="text-xs font-medium text-slate-400">
+              Not taken yet
+            </span>
+            <Link
+              href={`/dashboards/${panelSlug}/qbank?mode=cat`}
+              className="px-5 py-2.5 rounded-xl bg-[#2e1065] hover:bg-[#4c1d95] dark:bg-[#7c3aed] text-white text-xs font-bold transition-colors"
+            >
+              Start
+            </Link>
+          </div>
+        </article>
+
+        {/* Card 2: Readiness Assessment */}
         <article className="rounded-2xl border border-slate-200/90 dark:border-white/15 bg-white dark:bg-[#1e0b42] p-6 flex flex-col justify-between shadow-xs">
           <div>
             <h2 className="text-xl font-extrabold text-[#2e1065] dark:text-white tracking-tight">
@@ -59,7 +94,7 @@ export default function NclexPracticeExamsView({
           </div>
         </article>
 
-        {/* Card 2: Baseline Diagnostic */}
+        {/* Card 3: Baseline Diagnostic */}
         <article className="rounded-2xl border border-slate-200/90 dark:border-white/15 bg-white dark:bg-[#1e0b42] p-6 flex flex-col justify-between shadow-xs">
           <div>
             <h2 className="text-xl font-extrabold text-[#2e1065] dark:text-white tracking-tight">
@@ -87,41 +122,6 @@ export default function NclexPracticeExamsView({
             </span>
             <Link
               href={`/dashboards/${panelSlug}/qbank?mode=baseline`}
-              className="px-5 py-2.5 rounded-xl bg-[#2e1065] hover:bg-[#4c1d95] dark:bg-[#7c3aed] text-white text-xs font-bold transition-colors"
-            >
-              Start
-            </Link>
-          </div>
-        </article>
-
-        {/* Card 3: CAT Practice Exam */}
-        <article className="rounded-2xl border border-slate-200/90 dark:border-white/15 bg-white dark:bg-[#1e0b42] p-6 flex flex-col justify-between shadow-xs">
-          <div>
-            <h2 className="text-xl font-extrabold text-[#2e1065] dark:text-white tracking-tight">
-              CAT Practice Exam
-            </h2>
-            <p className="text-sm text-slate-600 dark:text-purple-100/80 mt-2 leading-relaxed">
-              An exam simulation that adapts to you as you answer, picking each question from
-              your answers so far.
-            </p>
-            <ul className="mt-4 space-y-2.5 text-xs sm:text-[13px] text-slate-600 dark:text-purple-200/85">
-              <li className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-slate-400 shrink-0" />
-                <span>85–150 questions · 300 min</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Database className="w-4 h-4 text-slate-400 shrink-0" />
-                <span>Questions reserved for this test</span>
-              </li>
-            </ul>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-slate-100 dark:border-white/10 flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">
-              Not taken yet
-            </span>
-            <Link
-              href={`/dashboards/${panelSlug}/qbank?mode=cat`}
               className="px-5 py-2.5 rounded-xl bg-[#2e1065] hover:bg-[#4c1d95] dark:bg-[#7c3aed] text-white text-xs font-bold transition-colors"
             >
               Start

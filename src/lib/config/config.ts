@@ -5,10 +5,10 @@
 // APP INFO
 // -----------------------------------------------------------------------------
 const envAppName = process.env.SKEW_LINE_APP_NAME;
-export const APP_NAME = (envAppName && !/pubnurse/i.test(envAppName)) ? envAppName : "NurseFord";
+export const APP_NAME = (envAppName && !/nurseford/i.test(envAppName)) ? envAppName : "NurseFord";
 
 const envAppTitle = process.env.SKEW_LINE_APP_TITLE;
-export const APP_TITLE = (envAppTitle && !/pubnurse/i.test(envAppTitle)) ? envAppTitle : "NurseFord";
+export const APP_TITLE = (envAppTitle && !/nurseford/i.test(envAppTitle)) ? envAppTitle : "NurseFord";
 
 const envAppAcronym = process.env.SKEW_LINE_APP_ACRONNYM;
 export const APP_ACRONYM = (envAppAcronym && !/pn/i.test(envAppAcronym)) ? envAppAcronym : "NF";
@@ -63,9 +63,9 @@ const envSystem = process.env.SKEW_LINE_SYSTEM_EMAIL;
 const envHelp = process.env.SKEW_LINE_HELP_EMAIL;
 
 export const EMAILS = {
-  SUPPORT: (envSupport && !/pubnurse/i.test(envSupport)) ? envSupport : "support@nurseford.com",
-  SYSTEM: (envSystem && !/pubnurse/i.test(envSystem)) ? envSystem : "support@nurseford.com",
-  HELP: (envHelp && !/pubnurse/i.test(envHelp)) ? envHelp : "support@nurseford.com",
+  SUPPORT: (envSupport && !/nurseford/i.test(envSupport)) ? envSupport : "support@nurseford.com",
+  SYSTEM: (envSystem && !/nurseford/i.test(envSystem)) ? envSystem : "support@nurseford.com",
+  HELP: (envHelp && !/nurseford/i.test(envHelp)) ? envHelp : "support@nurseford.com",
 };
 
 // -----------------------------------------------------------------------------

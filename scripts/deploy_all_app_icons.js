@@ -21,7 +21,7 @@ const svg_master = `
       <stop offset="100%" stop-color="#03101C"/>
     </linearGradient>
 
-    <!-- Vibrant PubNurse Emerald/Teal Gradient -->
+    <!-- Vibrant nurseford Emerald/Teal Gradient -->
     <linearGradient id="pubTeal" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#2DD4BF"/>
       <stop offset="100%" stop-color="#0D9488"/>
@@ -59,7 +59,7 @@ const svg_master = `
 
   <!-- 2. CENTRAL MONOGRAM: PN -->
   <g id="monogram-pn">
-    <!-- LETTER P (Left: Vibrant PubNurse Teal) -->
+    <!-- LETTER P (Left: Vibrant nurseford Teal) -->
     <path d="M 122 148
              C 113 148 106 155 106 164
              V 362
@@ -148,7 +148,7 @@ const svg_og = `
   <!-- Top Decorative Border -->
   <rect x="0" y="0" width="1200" height="6" fill="url(#ogTeal)"/>
 
-  <!-- LEFT: PubNurse PN Logo Badge -->
+  <!-- LEFT: nurseford PN Logo Badge -->
   <g transform="translate(140, 165)" filter="url(#ogShadow)">
     <!-- Squircle Container -->
     <rect x="0" y="0" width="300" height="300" rx="72" fill="#06182B" stroke="#14B8A6" stroke-opacity="0.45" stroke-width="3"/>
@@ -194,7 +194,7 @@ const svg_og = `
     <g transform="translate(0, 226)">
       <rect x="0" y="0" width="168" height="32" rx="8" fill="#0A223B" stroke="#14B8A6" stroke-opacity="0.4" stroke-width="1"/>
       <circle cx="16" cy="16" r="4" fill="#10B981"/>
-      <text x="28" y="21" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="600" fill="#F8FAFC">pubnurse.com</text>
+      <text x="28" y="21" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="600" fill="#F8FAFC">nurseford.com</text>
     </g>
   </g>
 </svg>

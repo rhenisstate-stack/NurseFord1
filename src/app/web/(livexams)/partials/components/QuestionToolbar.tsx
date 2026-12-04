@@ -616,7 +616,7 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
         if (typeof window !== "undefined") {
             try {
                 const stored = new Set<string | number>(
-                    JSON.parse(localStorage.getItem("pubnurse_bookmarked_questions") || "[]")
+                    JSON.parse(localStorage.getItem("nurseford_bookmarked_questions") || "[]")
                 );
                 const qIds = [q.id, q.guidId].filter(Boolean);
                 if (next) {
@@ -632,12 +632,12 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
                         else if (!isNaN(Number(qid))) stored.delete(Number(qid));
                     }
                 }
-                localStorage.setItem("pubnurse_bookmarked_questions", JSON.stringify(Array.from(stored)));
+                localStorage.setItem("nurseford_bookmarked_questions", JSON.stringify(Array.from(stored)));
 
                 const examKeys = [examId, examGuidId].filter(Boolean);
                 for (const ek of examKeys) {
                     const examStored = new Set<string | number>(
-                        JSON.parse(localStorage.getItem(`pubnurse_exam_bookmarked_${ek}`) || "[]")
+                        JSON.parse(localStorage.getItem(`nurseford_exam_bookmarked_${ek}`) || "[]")
                     );
                     if (next) {
                         for (const qid of qIds) {
@@ -652,7 +652,7 @@ export function QuestionToolbar({ q, mode, examId, examGuidId, sectionId, sectio
                             else if (!isNaN(Number(qid))) examStored.delete(Number(qid));
                         }
                     }
-                    localStorage.setItem(`pubnurse_exam_bookmarked_${ek}`, JSON.stringify(Array.from(examStored)));
+                    localStorage.setItem(`nurseford_exam_bookmarked_${ek}`, JSON.stringify(Array.from(examStored)));
                 }
             } catch {}
         }

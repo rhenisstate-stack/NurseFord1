@@ -1,6 +1,6 @@
-# PubNurse
+# NurseFord
 
-**PubNurse** is a premier online platform for nursing exam preparation: RN Nursing, LPN Nursing, and RN/LPN Exit Exam Q-Banks.
+**NurseFord** is a premier online platform for nursing exam preparation: RN Nursing, LPN Nursing, and RN/LPN Exit Exam Q-Banks.
 
 ## Platform Features
 

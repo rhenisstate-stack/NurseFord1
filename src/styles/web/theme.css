@@ -1,4 +1,4 @@
-.pubnurse-web,
+.nurseford-web,
 .nurseford-web {
   --font-sans: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-serif: 'Outfit', system-ui, -apple-system, sans-serif;
@@ -36,9 +36,9 @@
   font-family: var(--font-sans);
 }
 
-html.light .pubnurse-web,
 html.light .nurseford-web,
-.pubnurse-web.light,
+html.light .nurseford-web,
+.nurseford-web.light,
 .nurseford-web.light {
   --background: #ffffff;
   --navbar-bg: #2e1065;
@@ -59,9 +59,9 @@ html.light .nurseford-web,
 }
 
 /* Dark Mode: Deep Royal Purple */
-html.dark .pubnurse-web,
 html.dark .nurseford-web,
-.pubnurse-web.dark,
+html.dark .nurseford-web,
+.nurseford-web.dark,
 .nurseford-web.dark {
   --background: #13052b;
   --navbar-bg: #1a083b;
@@ -81,12 +81,12 @@ html.dark .nurseford-web,
   color: #f8fafc;
 }
 
-.pubnurse-web h1,
-.pubnurse-web h2,
-.pubnurse-web h3,
-.pubnurse-web h4,
-.pubnurse-web h5,
-.pubnurse-web h6,
+.nurseford-web h1,
+.nurseford-web h2,
+.nurseford-web h3,
+.nurseford-web h4,
+.nurseford-web h5,
+.nurseford-web h6,
 .nurseford-web h1,
 .nurseford-web h2,
 .nurseford-web h3,

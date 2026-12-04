@@ -194,7 +194,7 @@ export default function SubjectsCatalogView() {
     const track = trackParam === "lpn" ? "lpn" : "rn";
     setActiveTrack(track);
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("pubnurse:track-changed", { detail: { track } }));
+      window.dispatchEvent(new CustomEvent("nurseford:track-changed", { detail: { track } }));
     }
   }, [trackParam]);
 
@@ -214,7 +214,7 @@ export default function SubjectsCatalogView() {
       const url = new URL(window.location.href);
       url.searchParams.set("track", track);
       window.history.replaceState({}, "", url.toString());
-      window.dispatchEvent(new CustomEvent("pubnurse:track-changed", { detail: { track } }));
+      window.dispatchEvent(new CustomEvent("nurseford:track-changed", { detail: { track } }));
     }
   };
 
@@ -224,12 +224,12 @@ export default function SubjectsCatalogView() {
       if (/lpn|pn/i.test(selectedProgram)) {
         setActiveTrack("lpn");
         if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("pubnurse:track-changed", { detail: { track: "lpn" } }));
+          window.dispatchEvent(new CustomEvent("nurseford:track-changed", { detail: { track: "lpn" } }));
         }
       } else if (/rn/i.test(selectedProgram)) {
         setActiveTrack("rn");
         if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent("pubnurse:track-changed", { detail: { track: "rn" } }));
+          window.dispatchEvent(new CustomEvent("nurseford:track-changed", { detail: { track: "rn" } }));
         }
       }
     }
@@ -239,7 +239,7 @@ export default function SubjectsCatalogView() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
-        sessionStorage.removeItem("pubnurse_unified_subjects_v7");
+        sessionStorage.removeItem("nurseford_unified_subjects_v7");
       } catch {}
     }
   }, []);

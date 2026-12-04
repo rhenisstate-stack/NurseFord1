@@ -148,7 +148,7 @@ export function useExamAccessGuard(slug: string, panelName: string, defaultRedir
         setPendingRedirectUrl(targetRedirectUrl);
         if (typeof window !== "undefined") {
           try {
-            sessionStorage.setItem("pubnurse_login_redirect", targetRedirectUrl);
+            sessionStorage.setItem("nurseford_login_redirect", targetRedirectUrl);
           } catch {}
         }
       }

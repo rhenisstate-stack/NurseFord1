@@ -76,7 +76,7 @@ export default function DashboardAuthLoginView({
   const [redirectTarget, setRedirectTarget] = useState<string>(() => {
     if (typeof window !== "undefined") {
       try {
-        return sessionStorage.getItem("pubnurse_login_redirect") || "";
+        return sessionStorage.getItem("nurseford_login_redirect") || "";
       } catch {}
     }
     return "";
@@ -87,7 +87,7 @@ export default function DashboardAuthLoginView({
       setRedirectTarget(url);
       if (typeof window !== "undefined") {
         try {
-          sessionStorage.setItem("pubnurse_login_redirect", url);
+          sessionStorage.setItem("nurseford_login_redirect", url);
         } catch {}
       }
     }
@@ -187,7 +187,7 @@ export default function DashboardAuthLoginView({
       const destination = redirectTarget || resolvedLandingPath;
       if (typeof window !== "undefined") {
         try {
-          sessionStorage.removeItem("pubnurse_login_redirect");
+          sessionStorage.removeItem("nurseford_login_redirect");
         } catch {}
       }
       setTimeout(() => {

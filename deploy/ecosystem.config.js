@@ -1,8 +1,8 @@
 module.exports = {
   apps: [
     {
-      name: "pubnurse-next",
-      cwd: "/var/www/pubnurse",
+      name: "nurseford-next",
+      cwd: "/var/www/nurseford",
       script: "node_modules/.bin/next",
       args: "start -p 3000",
       instances: 1,

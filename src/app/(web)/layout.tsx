@@ -58,7 +58,7 @@ export const metadata: Metadata = {
 export default function WebLayout({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="pubnurse-web flex min-h-screen flex-col"
+      className="nurseford-web flex min-h-screen flex-col"
     >
       <Navbar />
       <main className="flex-grow">{children}</main>
