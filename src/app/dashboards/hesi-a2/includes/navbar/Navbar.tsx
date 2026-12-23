@@ -10,12 +10,14 @@ import HeedMessageBell from "./partials/HeedMessageBell";
 import Image from "next/image";
 import Link from "next/link";
 import React, { Suspense } from "react";
+import { usePathname } from "next/navigation";
 import { Menu, X, CreditCard } from "lucide-react";
 import { useThemeContext } from "@/lib/contexts/panel/layout/theme/PanelThemeContext";
 import DashboardNavbarSearch from "@/components/common/dashboards/navbar/DashboardNavbarSearch";
 import { CourseSchoolNavbarDropdowns } from "@/components/common/dashboards/navbar/CourseSchoolNavbarDropdowns";
 
 const Navbar: React.FC = () => {
+  const pathname = usePathname() || "/";
   const { theme } = useThemeContext();
   const { user, loading: userLoading } = useCurrentSystemUser();
 
@@ -29,6 +31,11 @@ const Navbar: React.FC = () => {
   const handleLeftSidebarToggle = () => {
     toggleLeftSidebar();
   };
+
+  // Only render the global top navbar on the homepage.
+  if (pathname !== "/") {
+    return null;
+  }
 
   return (
     <header

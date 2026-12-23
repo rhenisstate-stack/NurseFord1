@@ -1500,7 +1500,7 @@ export function SubjectExamsHierarchyPage({
 
   return (
     <div
-      className="flex-1 flex flex-col pt-14 pb-8 md:pb-12 transition-all duration-300 ease-in-out overflow-x-hidden"
+      className="flex-1 flex flex-col pt-0 pb-8 md:pb-12 transition-all duration-300 ease-in-out overflow-x-hidden"
       style={{
         marginLeft: leftWidth,
         backgroundColor: "var(--content-bg)",

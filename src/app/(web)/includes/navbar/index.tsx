@@ -247,6 +247,11 @@ export default function Navbar() {
     ? 'text-[#2e1065]/85 dark:text-white/90 hover:text-[#7c3aed] dark:hover:text-[#c084fc]'
     : 'text-white/90 hover:text-[#c084fc]';
 
+  // Only render the global top navbar on the homepage.
+  if (pathname !== '/') {
+    return null;
+  }
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b ${

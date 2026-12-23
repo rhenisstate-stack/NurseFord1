@@ -2,8 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Mail, X } from "lucide-react";
+import { Mail, PanelLeftOpen, X } from "lucide-react";
 import { useFlexPageClasp } from "@/lib/contexts/panel/layout/utils/FlexPageClasp";
+import { useLeftSidebar } from "@/lib/contexts/panel/layout/includes/sidebar/LeftSidebarContext";
 import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
 import { isPrimaryEmailUnverified } from "@/lib/utils/users/isPrimaryEmailUnverified";
 import type { NclexPanelSlug } from "./NclexArcherLeftSidebar";
@@ -19,6 +20,7 @@ export default function NclexWorkspaceFrame({
   children,
 }: NclexWorkspaceFrameProps) {
   const { leftWidth } = useFlexPageClasp();
+  const { isClosed: isLeftClosed, open: openLeft } = useLeftSidebar();
   const { user } = useCurrentSystemUser();
   const isRn = panelSlug === "nclex-rn";
 
@@ -29,14 +31,27 @@ export default function NclexWorkspaceFrame({
 
   return (
     <main
-      className="pt-14 transition-all duration-300 ease-in-out overflow-x-hidden min-h-screen"
+      className="pt-0 lg:pt-0 transition-all duration-300 ease-in-out overflow-x-hidden min-h-screen"
       style={{
         marginLeft: leftWidth,
         backgroundColor: "var(--content-bg)",
         color: "var(--text-color)",
       }}
     >
-      <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-4">
+      {isLeftClosed && (
+        <button
+          type="button"
+          onClick={openLeft}
+          aria-label="Open sidebar"
+          className="fixed top-3 left-3 z-40 flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+        >
+          <PanelLeftOpen className="h-4 w-4" />
+        </button>
+      )}
+
+      <div
+        className={`p-4 sm:p-6 max-w-6xl mx-auto space-y-4 ${isLeftClosed ? "pl-14 sm:pl-16" : ""}`}
+      >
         {showEmailBanner && (
           <div className="rounded-xl border border-amber-200 dark:border-amber-400/25 bg-[#fdf3e7] dark:bg-amber-950/35 px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 text-[#7c4a03] dark:text-amber-200 min-w-0">

@@ -29,10 +29,16 @@ export function getBackendBaseUrl(): string {
 // ✔ Always calls: /api/{backend}/{path}
  
 
+export type ApiFetchOptions = RequestInit & {
+  /** When true, suppress console.error logging for non-OK responses (e.g. background heartbeat checks). */
+  silent?: boolean;
+};
+
 export async function apiFetch<T = unknown>(
   path: string,
-  options: RequestInit = {}
+  options: ApiFetchOptions = {}
 ): Promise<T> {
+  const { silent, ...fetchOptions } = options;
   const isInternalApi = path.startsWith("/api");
 
   // ❌ Block any direct backend access
@@ -48,12 +54,12 @@ export async function apiFetch<T = unknown>(
   const finalPath = isInternalApi ? path : `${backendPrefix}${path}`;
 
   // 🔥 DETECT FORMDATA
-  const isFormData = options.body instanceof FormData;
+  const isFormData = fetchOptions.body instanceof FormData;
 
   // Build headers as a real Headers object (TypeScript-safe)
   const headers = new Headers({
     ...renderSystemSessionHeaders(),
-    ...(options.headers || {}),
+    ...(fetchOptions.headers || {}),
   });
 
   // 🔥 CRITICAL CONTENT-TYPE RULE
@@ -65,10 +71,10 @@ export async function apiFetch<T = unknown>(
     headers.set("Content-Type", "application/json");
   }
 
- const res = await fetch(finalPath, {
-    ...options,
+  const res = await fetch(finalPath, {
+    ...fetchOptions,
     headers,
-    body: options.body, // ← DO NOT TOUCH / DO NOT STRINGIFY
+    body: fetchOptions.body, // ← DO NOT TOUCH / DO NOT STRINGIFY
   });
 
   if (!res.ok) {
@@ -93,10 +99,14 @@ export async function apiFetch<T = unknown>(
         errorMessage = data.title;
       }
 
-      console.error(`[API ERROR] ${res.status}:`, data);
+      if (!silent) {
+        console.error(`[API ERROR] ${res.status}:`, data);
+      }
     } catch {
       const txt = await res.text();
-      console.error(`[API ERROR] ${res.status}: ${txt}`);
+      if (!silent) {
+        console.error(`[API ERROR] ${res.status}: ${txt}`);
+      }
     }
 
     throw new Error(errorMessage);

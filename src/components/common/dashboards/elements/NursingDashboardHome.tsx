@@ -86,7 +86,7 @@ function NursingDashboardHomeContent({
 
   return (
     <main
-      className="pt-14 transition-all duration-300 ease-in-out overflow-x-hidden"
+      className="pt-0 transition-all duration-300 ease-in-out overflow-x-hidden"
       style={{
         marginLeft: leftWidth,
         backgroundColor: "var(--content-bg)",

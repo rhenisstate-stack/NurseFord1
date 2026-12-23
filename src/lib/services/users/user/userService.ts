@@ -37,12 +37,18 @@ const ROUTE_MAP: Record<UserAction, string> = {
  Main Service
 ───────────────────────────────────────────────────────────── */
 
+export type UserServiceOptions = {
+  /** Suppress console.error logging for expected background failures (e.g. session heartbeat). */
+  silent?: boolean;
+};
+
 export const userService = async <
   GenericPayloadType = unknown,
   Payload = Record<string, unknown>
 >(
     targetAction: UserAction,
-    payload?: Payload
+    payload?: Payload,
+    options?: UserServiceOptions
 ): Promise<UserServiceResponse<GenericPayloadType>> => {
   try {
     const methodMap: Record<UserAction, "POST" | "PUT" | "DELETE" | "GET"> = {
@@ -88,15 +94,18 @@ export const userService = async <
       headers,  // Include the Session Headers Info 
       body: method !== "GET" ? JSON.stringify(payload ?? {}) : undefined,
       credentials: "include",
+      silent: options?.silent,
     });
   
    // console.log(`👤 [userService] -> ${targetAction}:`, result);
     return result;
   } catch (err: unknown) {
-   console.error(
-  `❌ [userService] -> ${targetAction} failed:`,
-  err
-);
+    if (!options?.silent) {
+      console.error(
+        `❌ [userService] -> ${targetAction} failed:`,
+        err
+      );
+    }
 
     return {
       error:

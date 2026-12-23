@@ -14,6 +14,7 @@ import {
   HelpCircle,
   BookMarked,
   Calendar,
+  Users,
 } from "lucide-react";
 import { useLeftSidebar } from "@/lib/contexts/panel/layout/includes/sidebar/LeftSidebarContext";
 import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
@@ -37,7 +38,10 @@ export default function NclexArcherLeftSidebar({
   const isRn = panelSlug === "nclex-rn";
   const base = `/dashboards/${panelSlug}`;
 
+  const isTutoringRoute =
+    pathname.includes("/live-events") || pathname.includes("/tutoring");
   const [readinessOpen, setReadinessOpen] = useState(true);
+  const [tutoringOpen, setTutoringOpen] = useState(isTutoringRoute);
   const [helpOpen, setHelpOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -57,6 +61,9 @@ export default function NclexArcherLeftSidebar({
     if (prevPathnameRef.current !== pathname) {
       prevPathnameRef.current = pathname;
       if (isMobile) close();
+    }
+    if (pathname.includes("/live-events") || pathname.includes("/tutoring")) {
+      setTutoringOpen(true);
     }
   }, [pathname, isMobile, close]);
 
@@ -92,7 +99,7 @@ export default function NclexArcherLeftSidebar({
 
       <aside
         aria-label={`${APP_NAME} Navigation`}
-        className="fixed top-14 lg:top-0 left-0 z-40 lg:z-50 flex flex-col w-64 h-[calc(100vh-56px)] lg:h-screen bg-gradient-to-b from-[#170936] via-[#12072b] to-[#0b041c] border-r border-white/10 text-white shadow-xl transition-all duration-300"
+        className="fixed top-0 left-0 z-40 lg:z-50 flex flex-col w-64 h-screen bg-gradient-to-b from-[#170936] via-[#12072b] to-[#0b041c] border-r border-white/10 text-white shadow-xl transition-all duration-300"
       >
         <div className="flex items-center justify-between px-4 h-14 border-b border-white/10 shrink-0">
           <Link
@@ -115,9 +122,9 @@ export default function NclexArcherLeftSidebar({
             type="button"
             onClick={close}
             aria-label="Close sidebar"
-            className="lg:hidden p-1.5 rounded-lg text-purple-200/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
@@ -188,18 +195,50 @@ export default function NclexArcherLeftSidebar({
             <span>My Notes</span>
           </Link>
 
-          <Link
-            href={`${base}/live-events`}
-            onClick={handleLinkClick}
-            className={`flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] font-medium transition-all ${
-              pathname === `${base}/live-events`
-                ? "bg-white/15 border border-white/15 text-white font-semibold"
-                : "text-purple-100/80 hover:bg-white/10 hover:text-white"
-            }`}
-          >
-            <Calendar className="w-4 h-4 shrink-0 text-purple-200/80" />
-            <span>Live Events</span>
-          </Link>
+          <div className="pt-0.5">
+            <button
+              type="button"
+              onClick={() => setTutoringOpen((prev) => !prev)}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13.5px] font-semibold text-purple-100/90 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-3 min-w-0">
+                <Users className="w-4 h-4 shrink-0 text-purple-200/80" />
+                <span className="truncate">Tutoring &amp; Live</span>
+              </span>
+              {tutoringOpen ? (
+                <ChevronDown className="w-4 h-4 text-purple-200/70 shrink-0" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-purple-200/70 shrink-0" />
+              )}
+            </button>
+
+            {tutoringOpen && (
+              <div className="mt-1 ml-6 pl-3 border-l border-white/10 space-y-0.5">
+                {[
+                  { label: "Live Events", href: `${base}/live-events`, icon: Calendar },
+                  { label: "1:1 Tutoring", href: `${base}/tutoring`, icon: Users },
+                ].map((item) => {
+                  const active = pathname === item.href;
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={handleLinkClick}
+                      className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors ${
+                        active
+                          ? "bg-white/15 border border-white/15 text-white font-semibold shadow-2xs"
+                          : "text-purple-100/75 hover:text-white hover:bg-white/10 border border-transparent"
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0 text-purple-200/80" />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </nav>
 
         <div className="p-3 pt-1 mt-auto space-y-2.5 shrink-0">

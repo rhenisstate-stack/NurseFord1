@@ -32,7 +32,8 @@ export function useSessionHeartbeat(isAuthenticated: boolean) {
       if (isPulsingRef.current) return;
       isPulsingRef.current = true;
       try {
-        const res = await userService("CurrentFetch");
+        // Silent: this is a background heartbeat; 401/500s are handled below without polluting the console/overlay.
+        const res = await userService("CurrentFetch", undefined, { silent: true });
         if (res?.error) {
           const errLower = res.error.toLowerCase();
           if (
@@ -46,6 +47,7 @@ export function useSessionHeartbeat(isAuthenticated: boolean) {
             window.dispatchEvent(new Event("user-session-expired"));
             window.dispatchEvent(new Event("user-logout"));
           }
+          // Non-auth errors (e.g. transient 500) are intentionally ignored to avoid noisy background failures.
         }
       } catch (err: unknown) {
         const errStr = String(err).toLowerCase();
@@ -59,6 +61,7 @@ export function useSessionHeartbeat(isAuthenticated: boolean) {
           window.dispatchEvent(new Event("user-session-expired"));
           window.dispatchEvent(new Event("user-logout"));
         }
+        // Non-auth errors (e.g. transient 500/network) are intentionally ignored for this background pulse.
       } finally {
         isPulsingRef.current = false;
       }

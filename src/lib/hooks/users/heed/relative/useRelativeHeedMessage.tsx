@@ -7,6 +7,7 @@ import {
   type SupportMessageItem,
 } from "@/lib/services/auth/supportService";
 import { HEED_STATUS_EVENT } from "@/lib/hooks/users/heed/status/useUpdateHeedMessageStatus";
+import { useCurrentSystemUser } from "@/lib/hooks/users/account/current/useCurrentSystemUser";
 
 export type HeedMessageItem = SupportMessageItem;
 
@@ -19,6 +20,7 @@ export const useRelativeHeedMessage = ({
   clientStatus?: ClientReadStatus | null;
   pollMs?: number;   // 0 = no polling
 } = {}) => {
+  const { user } = useCurrentSystemUser();
   const [messages, setMessages] = useState<HeedMessageItem[]>([]);
   const [messageSearch, setMessageSearch] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -61,6 +63,13 @@ export const useRelativeHeedMessage = ({
     let cancelled = false;
     const isCancelled = () => cancelled;
 
+    if (!user) {
+      setMessages([]);
+      setError(null);
+      setIsLoading(false);
+      return;
+    }
+
     fetchMessages(messageSearch, isCancelled);
 
     // Any status change anywhere (page, bell, bulk) → refetch from the backend
@@ -79,7 +88,7 @@ export const useRelativeHeedMessage = ({
       window.removeEventListener("focus", onChange);
       if (timer) clearInterval(timer);
     };
-  }, [messageSearch, fetchMessages, pollMs]);
+  }, [user, messageSearch, fetchMessages, pollMs]);
 
   const refetch = useCallback(() => fetchMessages(messageSearch), [fetchMessages, messageSearch]);
 

@@ -27,6 +27,11 @@ const Navbar: React.FC = () => {
     toggle: toggleLeftSidebar,
   } = useLeftSidebar();
 
+  // Only render the global top navbar on the homepage.
+  if (pathname !== "/") {
+    return null;
+  }
+
   if (pathname.includes("/vista/checkout")) {
     return null;
   }
