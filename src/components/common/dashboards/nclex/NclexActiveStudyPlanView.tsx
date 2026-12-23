@@ -374,7 +374,10 @@ export default function NclexActiveStudyPlanView({
                         Rest day
                       </span>
                     ) : day.dots > 0 ? (
-                      <span className="flex items-center gap-0.5" aria-hidden="true">
+                      <span
+                        className="flex items-center gap-0.5"
+                        aria-hidden="true"
+                      >
                         {Array.from({ length: day.dots }).map((_, i) => (
                           <span
                             key={i}
