@@ -4,13 +4,24 @@ import { useState, useCallback, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FcGoogle } from "react-icons/fc";
-import { Eye, EyeOff, CheckCircle2, AlertCircle, ShieldCheck, ArrowRight, Loader2 } from "lucide-react";
+import { FaApple, FaFacebookF } from "react-icons/fa";
+import {
+  CheckCircle2,
+  AlertCircle,
+  ArrowRight,
+  Loader2,
+  Target,
+  TrendingUp,
+  Sparkles,
+  Mail,
+} from "lucide-react";
 import { APP_NAME } from "@/lib/config/config";
 import { login, LoginCredentials } from "@/lib/services/auth/loginService";
 import { session } from "@/lib/services/auth/sessionService";
 import { DEFAULT_USER_ROLE } from "@/lib/constants/roles";
 import { redirectToSocialProvider } from "@/lib/services/auth/socialService";
 import { EXAM_OPTIONS, examDashboardHref } from "@/lib/constants/dashboards/examOptions";
+import NurseFordMark from "@/components/common/brand/NurseFordMark";
 
 // ── SearchParams Handler ──
 function LoginSearchParamsHandler({
@@ -59,10 +70,11 @@ export default function WebLoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [infoMessage, setInfoMessage] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [selectedProvider, setSelectedProvider] = useState<"email" | "google" | null>("email");
-  const [loginMethod, setLoginMethod] = useState<"password" | "pin" | "both">("password");
+  const selectedProvider: "email" | "google" = "email";
+  const loginMethod: "password" | "pin" | "both" = "password";
   const [selectedExam, setSelectedExam] = useState<string>("nclex-rn");
 
   const [redirectTarget, setRedirectTarget] = useState<string>(() => {
@@ -104,8 +116,10 @@ export default function WebLoginPage() {
     setSelectedExam(slug);
   }, []);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target;
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
+    const type = (e.target as HTMLInputElement).type;
     setForm((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
@@ -130,6 +144,7 @@ export default function WebLoginPage() {
     e.preventDefault();
     setIsLoading(true);
     setError("");
+    setInfoMessage("");
 
     if (!selectedExam) {
       setError("Please select your exam/dashboard to continue.");
@@ -206,11 +221,18 @@ export default function WebLoginPage() {
     }
   };
 
+  const handleEmailCode = () => {
+    setError("");
+    setSuccess("");
+    setInfoMessage(
+      form.email
+        ? `Code sign-in isn't available yet. Please sign in with your password, or use "Forgot password?" if you need help accessing ${form.email}.`
+        : "Code sign-in isn't available yet. Please sign in with your password for now."
+    );
+  };
+
   return (
-    <div
-      className="flex flex-col items-center justify-center px-4 pt-20 sm:pt-24 pb-12 min-h-[calc(100vh-80px)] relative"
-      style={{ backgroundColor: "var(--content-bg)" }}
-    >
+    <div className="relative min-h-screen overflow-hidden bg-[#f7f8fa] text-slate-900">
       <Suspense fallback={null}>
         <LoginSearchParamsHandler
           onRegistered={handleRegisteredRedirect}
@@ -219,208 +241,326 @@ export default function WebLoginPage() {
         />
       </Suspense>
 
-      {/* Decorative ambient background */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-teal-500/5 rounded-full blur-3xl pointer-events-none" />
+      {/* Subtle ECG/grid backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: `
+            linear-gradient(to right, rgba(148, 163, 184, 0.10) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(148, 163, 184, 0.10) 1px, transparent 1px)
+          `,
+          backgroundSize: "48px 48px",
+        }}
+      />
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-24 h-40 w-full text-slate-300/35"
+        viewBox="0 0 1200 160"
+        preserveAspectRatio="none"
+        fill="none"
+      >
+        <path
+          d="M0 90H120L150 90L170 55L190 125L215 35L240 120L265 90H360L390 90L410 65L430 115L455 45L480 110L505 90H650L680 90L700 60L720 120L745 40L770 115L795 90H940L970 90L990 65L1010 115L1035 45L1060 110L1085 90H1200"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-white/70 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 right-0 h-96 w-96 rounded-full bg-slate-200/40 blur-3xl" />
 
-      <div className="relative z-10 w-full max-w-[375px] space-y-3">
-        {/* Brand Header */}
-        <div className="text-center space-y-1">
-          <div className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/50 border border-teal-200/80 dark:border-teal-800/60 shadow-2xs mb-0.5">
-            <ShieldCheck className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-          </div>
-          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Welcome to {APP_NAME}
-          </h1>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            Sign in to access your nursing prep materials &amp; progress
-          </p>
-        </div>
-
-        {/* Card Container */}
-        <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/95 p-4 sm:p-5 shadow-lg shadow-slate-200/40 dark:shadow-black/40 backdrop-blur-xl space-y-3">
-          {/* Social Sign In */}
-          <div>
-            <button
-              type="button"
-              onClick={() => handleSocialClick("google")}
-              className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-800/60 hover:bg-slate-100/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold shadow-2xs hover:shadow-xs transition cursor-pointer"
-            >
-              <FcGoogle className="w-4 h-4 shrink-0" />
-              <span>Continue with Google</span>
-            </button>
-          </div>
-
-          {/* Divider */}
-          <div className="flex items-center gap-2.5">
-            <span className="flex-1 h-px bg-slate-200/80 dark:bg-slate-800" />
-            <span className="text-[9px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-              or continue with email
-            </span>
-            <span className="flex-1 h-px bg-slate-200/80 dark:bg-slate-800" />
-          </div>
-
-          {/* Error Message */}
-          {error && (
-            <div className="rounded-xl border border-rose-200 dark:border-rose-800/60 bg-rose-50/90 dark:bg-rose-950/40 p-2.5 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2 shadow-2xs">
-              <AlertCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-              <div className="flex-1 leading-snug text-[11px]">{error}</div>
-              <button
-                type="button"
-                onClick={() => setError("")}
-                className="text-rose-500 hover:text-rose-700 dark:hover:text-rose-300 font-bold ml-1 text-xs"
-              >
-                ✕
-              </button>
-            </div>
-          )}
-
-          {/* Success Message */}
-          {success && (
-            <div className="rounded-xl border border-teal-200 dark:border-teal-800/60 bg-teal-50/90 dark:bg-teal-950/40 p-2.5 text-xs text-teal-800 dark:text-teal-200 flex items-start gap-2 shadow-2xs">
-              <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
-              <div className="flex-1 leading-snug text-[11px]">{success}</div>
-              <button
-                type="button"
-                onClick={() => setSuccess("")}
-                className="text-teal-500 hover:text-teal-700 dark:hover:text-teal-300 font-bold ml-1 text-xs"
-              >
-                ✕
-              </button>
-            </div>
-          )}
-
-          {/* Authenticated State */}
-          {isAuthenticated ? (
-            <div className="text-center py-2 space-y-2.5">
-              <div className="p-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200/70 dark:border-teal-800/50 text-xs text-teal-800 dark:text-teal-300">
-                You are currently signed in.
-              </div>
-              <button
-                onClick={() => router.push(examDashboardHref(selectedExam))}
-                className="w-full py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold text-xs shadow-md shadow-teal-600/20 transition flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>Continue to Dashboard</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleLogin} className="space-y-2.5">
-              {/* Email */}
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Email Address
-                </label>
-                <input
-                  type="email"
-                  name="email"
-                  autoComplete="username"
-                  required
-                  placeholder="name@example.com"
-                  value={form.email}
-                  onChange={handleChange}
-                  className="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white bg-slate-50/60 dark:bg-slate-800/50 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 dark:focus:border-teal-400 transition shadow-2xs"
-                />
-              </div>
-
-              {/* Password */}
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    name="password"
-                    autoComplete="current-password"
-                    required
-                    placeholder="••••••••"
-                    value={form.password}
-                    onChange={handleChange}
-                    maxLength={32}
-                    className="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 pr-9 text-xs text-slate-900 dark:text-white bg-slate-50/60 dark:bg-slate-800/50 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 dark:focus:border-teal-400 transition shadow-2xs"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute top-1/2 -translate-y-1/2 right-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition"
-                  >
-                    {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  </button>
+      <div className="relative z-10 mx-auto grid min-h-screen w-full max-w-7xl grid-cols-1 items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:py-14">
+        {/* Left editorial column */}
+        <div className="order-1 lg:col-span-7 lg:pr-10">
+          <div className="mx-auto max-w-2xl lg:mx-0">
+            <Link href="/" className="inline-flex items-center gap-3 group">
+              <NurseFordMark className="h-10 w-10 shrink-0 drop-shadow-sm transition-transform group-hover:scale-105" />
+              <div className="leading-none">
+                <div className="text-[28px] font-extrabold tracking-tight text-slate-900">
+                  Nurse<span className="text-[#7c3aed]">Ford</span>
+                </div>
+                <div className="mt-1 text-[13px] font-medium text-slate-500">
+                  Exam readiness for nursing.
                 </div>
               </div>
+            </Link>
 
-              {/* Remember Me */}
-              <div className="flex items-center justify-between text-[11px]">
-                <label className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400 cursor-pointer select-none">
+            <div className="mt-10 lg:mt-14">
+              <h1 className="max-w-xl text-4xl font-extrabold tracking-tight text-[#0f172a] sm:text-5xl lg:text-[56px] lg:leading-[1.05]">
+                Know you&apos;re ready before exam day.
+              </h1>
+              <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+                NurseFord turns every question you practice into a readiness score you can trust, for NCLEX, TEAS, HESI and beyond.
+              </p>
+
+              <div className="mt-10 space-y-6">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-slate-700 shadow-sm ring-1 ring-slate-200/80">
+                    <Target className="h-5 w-5" />
+                  </div>
+                  <p className="max-w-md pt-1 text-[15px] leading-7 text-slate-700">
+                    Know how close you are to passing, measured against the real exam
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-slate-700 shadow-sm ring-1 ring-slate-200/80">
+                    <TrendingUp className="h-5 w-5" />
+                  </div>
+                  <p className="max-w-md pt-1 text-[15px] leading-7 text-slate-700">
+                    An honest read on where you stand, so you never have to guess
+                  </p>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-slate-700 shadow-sm ring-1 ring-slate-200/80">
+                    <Sparkles className="h-5 w-5" />
+                  </div>
+                  <p className="max-w-md pt-1 text-[15px] leading-7 text-slate-700">
+                    Study your weak spots first, with an AI tutor that finds them
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right sign-in column */}
+        <div className="order-2 lg:col-span-5">
+          <div className="mx-auto w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-8 shadow-sm sm:p-10 lg:ml-auto">
+            <div className="mb-7">
+              <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">Sign In</h2>
+              <p className="mt-2 text-sm text-slate-500">Sign in to your account.</p>
+            </div>
+
+            {error && (
+              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-800">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                <div className="flex-1 leading-snug">{error}</div>
+                <button
+                  type="button"
+                  onClick={() => setError("")}
+                  className="ml-1 text-rose-500 hover:text-rose-700"
+                  aria-label="Dismiss error"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
+            {success && (
+              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-800">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <div className="flex-1 leading-snug">{success}</div>
+                <button
+                  type="button"
+                  onClick={() => setSuccess("")}
+                  className="ml-1 text-emerald-500 hover:text-emerald-700"
+                  aria-label="Dismiss success message"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
+            {infoMessage && (
+              <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-700">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                <div className="flex-1 leading-snug">{infoMessage}</div>
+                <button
+                  type="button"
+                  onClick={() => setInfoMessage("")}
+                  className="ml-1 text-slate-400 hover:text-slate-700"
+                  aria-label="Dismiss message"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+
+            {isAuthenticated ? (
+              <div className="space-y-4 py-2">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+                  You are currently signed in.
+                </div>
+                <button
+                  onClick={() => router.push(examDashboardHref(selectedExam))}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#123c69] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0d2d4f] cursor-pointer"
+                >
+                  <span>Continue to Dashboard</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleLogin} className="space-y-5">
+                <div>
+                  <label htmlFor="email" className="mb-2 block text-sm font-semibold text-slate-800">
+                    Email
+                  </label>
                   <input
-                    type="checkbox"
-                    id="remember"
-                    name="remember"
-                    checked={form.remember}
+                    id="email"
+                    type="email"
+                    name="email"
+                    autoComplete="username"
+                    required
+                    placeholder="you@example.com"
+                    value={form.email}
                     onChange={handleChange}
-                    className="w-3.5 h-3.5 rounded border-slate-300 text-teal-600 accent-teal-600 focus:ring-teal-500/20 cursor-pointer"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-[#123c69] focus:ring-4 focus:ring-[#123c69]/10"
                   />
-                  <span>Remember me</span>
-                </label>
+                </div>
 
-                <Link
-                  href="/auth/recovery/password"
-                  className="font-semibold text-teal-600 hover:text-teal-700 dark:text-teal-400 hover:underline"
-                >
-                  Forgot password?
-                </Link>
-              </div>
+                <div>
+                  <div className="mb-2 flex items-center justify-between gap-3">
+                    <label htmlFor="password" className="block text-sm font-semibold text-slate-800">
+                      Password
+                    </label>
+                    <Link
+                      href="/auth/recovery/password"
+                      className="text-sm font-medium text-slate-500 underline decoration-slate-300 underline-offset-2 hover:text-slate-800"
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
+                  <div className="relative">
+                    <input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      name="password"
+                      autoComplete="current-password"
+                      required
+                      placeholder="Enter your password"
+                      value={form.password}
+                      onChange={handleChange}
+                      maxLength={32}
+                      className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 pr-16 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-[#123c69] focus:ring-4 focus:ring-[#123c69]/10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                </div>
 
-              {/* Required Exam / Dashboard Selection */}
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                  Target Nursing Exam / Dashboard <span className="text-teal-600">*</span>
-                </label>
-                <select
-                  name="selectedExam"
-                  value={selectedExam}
-                  onChange={(e) => setSelectedExam(e.target.value)}
-                  className="w-full border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-900 dark:text-white bg-slate-50/60 dark:bg-slate-800/50 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 dark:focus:border-teal-400 transition shadow-2xs cursor-pointer"
-                >
-                  <option value="" disabled>
-                    — Select destination dashboard —
-                  </option>
-                  {EXAM_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
+                <div>
+                  <label htmlFor="selectedExam" className="mb-2 block text-sm font-semibold text-slate-800">
+                    Target exam / dashboard <span className="font-normal text-slate-400">(required)</span>
+                  </label>
+                  <select
+                    id="selectedExam"
+                    name="selectedExam"
+                    value={selectedExam}
+                    onChange={handleChange}
+                    className="w-full cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#123c69] focus:ring-4 focus:ring-[#123c69]/10"
+                  >
+                    <option value="" disabled>
+                      Select destination dashboard
                     </option>
-                  ))}
-                </select>
-              </div>
+                    {EXAM_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white font-semibold text-xs shadow-md shadow-teal-600/20 transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed mt-1"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Signing in...</span>
-                  </>
-                ) : (
-                  <span>Sign In</span>
-                )}
-              </button>
+                <div className="flex items-center justify-between gap-3">
+                  <label className="inline-flex cursor-pointer select-none items-center gap-2 text-sm text-slate-600">
+                    <input
+                      type="checkbox"
+                      id="remember"
+                      name="remember"
+                      checked={form.remember}
+                      onChange={handleChange}
+                      className="h-4 w-4 cursor-pointer rounded border-slate-300 text-[#123c69] accent-[#123c69] focus:ring-[#123c69]/20"
+                    />
+                    <span>Remember me</span>
+                  </label>
+                </div>
 
-              {/* Footer Switcher */}
-              <div className="pt-2 text-center text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
-                Don&apos;t have an account?{" "}
-                <Link
-                  href="/auth/register"
-                  className="font-bold text-teal-600 hover:text-teal-700 dark:text-teal-400 hover:underline"
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#123c69] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0d2d4f] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Create one now
-                </Link>
-              </div>
-            </form>
-          )}
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Signing in...</span>
+                    </>
+                  ) : (
+                    <span>Sign in</span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleEmailCode}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
+                >
+                  <Mail className="h-4 w-4 text-slate-500" />
+                  <span>Email me a code instead</span>
+                </button>
+
+                <div className="relative py-1">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t border-slate-200" />
+                  </div>
+                  <div className="relative flex justify-center">
+                    <span className="bg-white px-3 text-sm text-slate-400">or</span>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => handleSocialClick("google")}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
+                  >
+                    <FcGoogle className="h-5 w-5" />
+                    <span>Continue with Google</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSocialClick("apple")}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
+                  >
+                    <FaApple className="h-5 w-5 text-slate-900" />
+                    <span>Continue with Apple</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSocialClick("facebook")}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50"
+                  >
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1877F2] text-white">
+                      <FaFacebookF className="h-3 w-3" />
+                    </span>
+                    <span>Continue with Facebook</span>
+                  </button>
+                </div>
+
+                <p className="pt-2 text-center text-sm text-slate-500">
+                  Don&apos;t have an account?{" "}
+                  <Link href="/auth/register" className="font-semibold text-[#123c69] underline decoration-slate-300 underline-offset-2 hover:text-[#0d2d4f]">
+                    Create one
+                  </Link>
+                </p>
+              </form>
+            )}
+          </div>
+
+          <p className="mx-auto mt-5 max-w-md text-center text-xs leading-5 text-slate-400">
+            By signing in, you agree to {APP_NAME}&apos;s Terms and Privacy Policy.
+          </p>
         </div>
       </div>
     </div>
